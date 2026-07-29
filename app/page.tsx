@@ -30,6 +30,14 @@ const projects = [
     bgColor: "#EDF0EC",
     coverImage: "/Airbnb_1.png",
   },
+  {
+    title: "Marketing's ICP Report",
+    description: "Segmentation data → leadership-ready story",
+    tags: ["B2B SaaS", "Data Viz", "Claude Code"],
+    href: "/work/icp-report",
+    bgColor: "#F1EEFA",
+    coverImage: "/ICP/decision-03-opportunity.png",
+  },
 ];
 
 function HeroText({ hovered, setHovered }: { hovered: string | null; setHovered: (v: string | null) => void }) {

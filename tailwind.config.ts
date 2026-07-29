@@ -12,7 +12,7 @@ const config: Config = {
         ivory: "#F5F0E8",
         "ivory-light": "#ffffff",
         charcoal: "#1C1C1C",
-        gold: "#9AA0F0",
+        gold: "#6D5ACF",
         rust: "#7A80D0",
       },
       fontFamily: {

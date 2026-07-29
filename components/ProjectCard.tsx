@@ -38,7 +38,7 @@ export default function ProjectCard({
         <motion.div
           whileHover={{ y: -4, boxShadow: "0px 1px 7px 0px rgba(12, 12, 13, 0.10)" }}
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-          className="relative flex flex-col h-[320px] md:h-[460px] rounded-2xl overflow-hidden p-6 md:p-10 after:absolute after:inset-0 after:rounded-2xl after:bg-black/0 after:transition-colors after:duration-300 group-hover:after:bg-black/[0.04] after:pointer-events-none after:z-10"
+          className="relative flex flex-col h-[440px] md:h-[460px] rounded-2xl overflow-hidden p-6 md:p-10 after:absolute after:inset-0 after:rounded-2xl after:bg-black/0 after:transition-colors after:duration-300 group-hover:after:bg-black/[0.04] after:pointer-events-none after:z-10"
           style={{
             backgroundColor: bgColor,
             boxShadow: "0 4px 24px rgba(28,28,28,0.06)",
@@ -86,17 +86,8 @@ export default function ProjectCard({
           {/* ── White frame: absolutely positioned, bottom-right ── */}
           {coverImage ? (
             <div
-              style={{
-                position: "absolute",
-                top: "45%",
-                left: "20%",
-                right: "-40px",   /* bleed past card right edge */
-                bottom: "-40px",  /* bleed past card bottom edge */
-                background: "#ffffff",
-                borderRadius: "8px 0 0 0",
-                overflow: "hidden",
-                padding: "16px 0px 0px 16px",
-              }}
+              className="absolute top-[62%] md:top-[45%] left-[28%] md:left-[20%] -right-10 -bottom-10 bg-white overflow-hidden pt-4 pl-4"
+              style={{ borderRadius: "8px 0 0 0" }}
             >
               <div style={{ position: "relative", width: "100%", height: "100%" }}>
                 <Image
