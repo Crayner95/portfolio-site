@@ -362,6 +362,7 @@ export function initCases(api) {
     setBar('site')
     await swapTo('site', target)
     if (!reduced) agentAway()
+    api.resetScroll?.(target) // back on the site, the page starts at its top
     const c = api.siteCenter(target)
     await Promise.all([
       wait(0.1).then(panelOut),

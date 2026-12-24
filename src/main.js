@@ -129,10 +129,17 @@ async function navigate(target, push = true) {
   return moveTo(page)
 }
 const setup = initSetup()
+function resetScroll(page) {
+  const i = PAGES.indexOf(page)
+  if (i < 0) return
+  lenises[i]?.scrollTo(0, { immediate: true, force: true })
+  const sc = $('.frame-scroll', frames[i]); if (sc) sc.scrollTop = 0
+}
 function moveTo(page) {
   const to = PAGES.indexOf(page)
   if (to < 0 || to === current) return Promise.resolve()
   deal.finish() // Bifur may still be leaving after the deal: don't let his marks float over the zoom
+  resetScroll(page) // coming back to a page always starts at its top
   let done
   const finished = new Promise((r) => (done = r))
   busy = true
@@ -328,6 +335,7 @@ const cases = initCases({
   ZOOM_OUT, viewport, siteWorld: world, siteCam: cam, applySite: apply, paintCanvas,
   dims: () => ({ W, H, GAP }),
   siteCenter: (page) => centerOf(PAGES.indexOf(page)),
+  resetScroll: (page) => resetScroll(page),
   siteIndex: (page) => PAGES.indexOf(page),
   pathOf: (page) => PATHS[page],
   siteTitle: (page) => setTitle(page),

@@ -29,7 +29,7 @@ const DOODLES = [
 export function initDrawings(grid) {
   if (!grid) return
   grid.innerHTML = DRAWINGS.map((d, i) => `
-    <figure class="draw fade" style="--r:${(i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.5)}deg" tabindex="0">
+    <figure class="draw fade" data-file="${d.file}" style="--r:${(i % 2 ? 1 : -1) * (0.6 + (i % 3) * 0.5)}deg" tabindex="0">
       <div class="draw-paper" style="aspect-ratio:${d.ratio}">
         ${d.src
           ? `<img src="${d.src}" data-full="${d.full}" alt="${d.title}" loading="lazy" decoding="async">`
@@ -37,6 +37,19 @@ export function initDrawings(grid) {
       </div>
       <figcaption><b>${d.title}</b>${d.year ? `<span>${d.year}</span>` : ''}</figcaption>
     </figure>`).join('')
+
+  // phones show one column: lead with "Still holding on", then the horse (desktop keeps its masonry order)
+  const MOBILE_FIRST = ['img13', 'img8']
+  const figs = [...grid.children]
+  const mq = matchMedia('(max-width: 720px)')
+  const arrange = () => {
+    const order = mq.matches
+      ? [...MOBILE_FIRST.map((f) => figs.find((n) => n.dataset.file === f)), ...figs.filter((n) => !MOBILE_FIRST.includes(n.dataset.file))]
+      : figs
+    order.forEach((n) => n && grid.appendChild(n)) // moves the same nodes, so scroll reveals keep working
+  }
+  arrange()
+  mq.addEventListener('change', arrange)
 
   // click a drawing to see it big
   const box = document.createElement('div')

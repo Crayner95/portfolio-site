@@ -10,25 +10,32 @@ export const OWNER = {
 export const ROSTER = [
   { name: 'Nori', shape: 0, role: 'Research & insights', tag: 'Research', c: '#1fa9c9',
     text: 'Digs through interviews, analytics and support tickets, and hands me the patterns before I open Figma.',
-    lines: ['Synthesising 40 interviews…', 'Found it: drop-off at step 3', 'Pulling usage data'] },
+    lines: ['Synthesising 40 interviews…', 'Found it: drop-off at step 3', 'Pulling usage data'],
+    hello: ['Hey, hey, hey!', 'We are not our users', 'Nice! Let’s test it'] },
   { name: 'Dori', shape: 1, role: 'Words & microcopy', tag: 'Copy', c: '#2eb67d',
     text: 'Turns my rough notes into case studies and UI copy that still sounds like me, just tidier.',
-    lines: ['Cutting this paragraph in half', 'Rewriting the empty state'] },
+    lines: ['Cutting this paragraph in half', 'Rewriting the empty state'],
+    hello: ['Howdy!', 'Nice of you to stop by'] },
   { name: 'Bifur', shape: 2, role: 'Tokens & components', tag: 'Design system', c: '#7a40f2',
     text: 'Keeps the Figma variables and CSS tokens in lockstep, so light and dark mode never drift apart.',
-    lines: ['Tightening spacing to the 8pt grid', 'New variant ready for review', 'Checking contrast ratios'] },
-  { name: 'Kili', shape: 3, role: 'Front-end build', tag: 'Code', c: '#f0703c',
+    lines: ['Tightening spacing to the 8pt grid', 'New variant ready for review', 'Checking contrast ratios'],
+    hello: ['Don’t touch my tokens!', 'How you doin’?'] },
+  { name: 'Kili', shape: 3, role: 'Front-end', tag: 'Code', c: '#f0703c',
     text: 'Turns frames into real components: the canvas, the dock, the work cards, the comment pins.',
-    lines: ['Deploying preview…', 'All checks passing ✓', 'Opened a PR'] },
+    lines: ['Deploying preview…', 'All checks passing ✓', 'Opened a PR'],
+    hello: ['One sec! Centering a div', 'Shh… don’t tell Gandalf!', 'Everything worked a sec ago'] },
   { name: 'Fili', shape: 4, role: 'Motion & transitions', tag: 'Motion', c: '#e2489a',
     text: 'Choreographs the GSAP timelines: the zoom between pages, the floating toolkit, and the show in the footer.',
-    lines: ['Easing this to expo.inOut'] },
+    lines: ['Easing this to expo.inOut'],
+    hello: ['Greetings!', 'Patience, good things take time', 'Ahhh, a visitor!'] },
   { name: 'Gandalf', shape: 6, role: 'Accessibility & QA', tag: 'Quality', c: '#d99a0b',
     text: 'Checks contrast, keyboard paths and reduced motion on every change, and blocks anything that fails.',
-    lines: ['Contrast 4.6:1 ✓'] },
+    lines: ['Contrast 4.6:1 ✓'],
+    hello: ['Hello, dear', 'Lovely to see you', 'Anything I can check for you?'] },
   { name: 'Bofur', shape: 7, role: 'Assets & performance', tag: 'Assets', c: '#3d8bfd',
     text: 'Renders the 3D toolkit, compresses every image and keeps the whole page light.',
-    lines: ['Saved 312 KB'] },
+    lines: ['Saved 312 KB'],
+    hello: ['Busy busy!', 'I have images to maintain!'] },
 ]
 const ROAMERS = ['Dori', 'Bifur', 'Fili']
 export const byName = (n) => ROSTER.find((a) => a.name === n)
@@ -173,11 +180,28 @@ export function initAgents({ frame, lenis }) {
     })
   }, { passive: true })
 
+  // phones: idle in the empty space between About's sections (or tucked at the right edge)
+  function gapSpot(st, h, w, b) {
+    const blocks = [...frame.querySelectorAll('.about > *')].map((el) => { const r = el.getBoundingClientRect(); return { top: r.top - b.top, bottom: r.bottom - b.top } }).sort((p, q) => p.top - q.top)
+    const lo = st + h * 0.1, hi = st + h * 0.82
+    const gaps = []
+    for (let i = 1; i < blocks.length; i++) {
+      const y1 = blocks[i - 1].bottom + 6, y2 = blocks[i].top - 30
+      if (y2 - y1 > 14 && y2 > lo && y1 < hi) gaps.push([Math.max(y1, lo), Math.min(y2, hi)])
+    }
+    if (gaps.length) {
+      const [y1, y2] = gaps[Math.floor(Math.random() * gaps.length)]
+      return { x: rand(w * 0.06, w * 0.5), y: rand(y1, Math.max(y1, y2)), d: 0 }
+    }
+    return { x: w - 92, y: rand(lo, hi), d: 0 }
+  }
+
   // idle spots: the side gutters, in view, away from the pointer
   function spot() {
     const st = scroller.scrollTop, h = scroller.clientHeight, w = scroller.clientWidth
     const col = frame.querySelector('.about').getBoundingClientRect(), b = inner.getBoundingClientRect()
     const cl = col.left - b.left, cr = col.right - b.left
+    if (w < 760) return gapSpot(st, h, w, b) // phones: no gutters, so never park on top of the text
     let best = null
     for (let i = 0; i < 8; i++) {
       const left = Math.random() < 0.5 && cl > 160
@@ -492,7 +516,10 @@ export function initAgents({ frame, lenis }) {
     a.tween?.kill(); a.timer?.kill()
     const r = local(card)
     if (!a.shown) { a.x = r.x + r.w + rand(60, 140); a.y = r.y + rand(-40, r.h + 40); draw(a); show(a) }
-    a.tween = arc(a, r.x + r.w + 14, r.y + r.h * 0.35, { duration: 0.9, ease: 'power3.out' })
+    const narrow = scroller.clientWidth < 760
+    const tx = narrow ? Math.min(r.x + r.w * 0.38, scroller.clientWidth - 250) : r.x + r.w + 14
+    const ty = narrow ? r.y + 10 : r.y + r.h * 0.35
+    a.tween = arc(a, tx, ty, { duration: 0.9, ease: 'power3.out' })
   }
   function dismiss(a) {
     if (!a.summoned) return
@@ -514,9 +541,50 @@ export function initAgents({ frame, lenis }) {
     if (card && !card.contains(e.relatedTarget)) dismiss(items.find((a) => a.name === card.dataset.agent))
   })
 
+  // ---------- click a team card: that agent chimes in ----------
+  const turn = {} // each agent works through their lines in order
+  let waveTimer
+  team?.addEventListener('click', (e) => {
+    const card = e.target.closest('.team-card[data-agent]')
+    if (!card) return
+    const a = items.find((x) => x.name === card.dataset.agent)
+    if (!a?.hello) return
+    sparkle(card.querySelector('.face') || card, a.c)
+    if (!a.summoned) summon(a, card)
+    const i = turn[a.name] = ((turn[a.name] ?? -1) + 1) % a.hello.length
+    gsap.delayedCall(a.shown ? 0.15 : 0.5, () => say(a, a.hello[i]))
+    clearTimeout(a.helloTimer)
+    // on touch screens there's no hover-out, so they head back once they've said their line
+    a.helloTimer = setTimeout(() => { hush(a); if (matchMedia('(hover: none)').matches) dismiss(a) }, 2800)
+    // the cursor waves back while they talk
+    document.body.classList.add('agent-wave')
+    clearTimeout(waveTimer); waveTimer = setTimeout(() => document.body.classList.remove('agent-wave'), 2800)
+  })
+
   gsap.set(layer, { autoAlpha: 0 })
   renderTeam(team)
   return { setVisible }
+}
+
+// a little burst of stars from an avatar
+const STAR = '<svg viewBox="0 0 10 10" width="100%" height="100%"><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="currentColor"/></svg>'
+function sparkle(from, color) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const r = from.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2
+  const colors = [color, '#f4c427', '#e2489a', color]
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span')
+    s.className = 'sparkle'
+    s.innerHTML = STAR
+    s.style.color = colors[i % colors.length]
+    const size = gsap.utils.random(7, 14)
+    gsap.set(s, { left: cx - size / 2, top: cy - size / 2, width: size, height: size, scale: 0, rotation: gsap.utils.random(0, 90) })
+    document.body.appendChild(s)
+    const ang = (i / 12) * Math.PI * 2 + gsap.utils.random(-0.3, 0.3), dist = gsap.utils.random(34, 72)
+    gsap.timeline({ onComplete: () => s.remove() })
+      .to(s, { x: Math.cos(ang) * dist, y: Math.sin(ang) * dist, scale: 1, rotation: '+=120', duration: 0.55, ease: 'power3.out' })
+      .to(s, { scale: 0, autoAlpha: 0, duration: 0.35, ease: 'power2.in' }, '-=0.15')
+  }
 }
 
 function renderTeam(el) {

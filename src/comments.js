@@ -50,6 +50,17 @@ export function initComments({ frames, getPage }) {
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(list)) } catch {} }
   const innerFor = (page) => frames.find((f) => f.dataset.page === page)?.querySelector('.frame-inner')
   let draft = null // the one open composer
+  const isPhone = () => matchMedia('(max-width: 760px), (pointer: coarse) and (hover: none)').matches
+  const draftText = () => draft?._sheet?.querySelector('textarea')?.value ?? draft?.querySelector('textarea')?.value ?? ''
+  // keep the sheet sitting right on top of the on-screen keyboard
+  let stopKeyboard = null
+  function followKeyboard(sheet) {
+    const vv = window.visualViewport
+    if (!vv) return
+    const fit = () => sheet.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px')
+    vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit()
+    stopKeyboard = () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); stopKeyboard = null }
+  }
   let owner = store.get(OWNER_FLAG) === OWNER_HASH
   let me = store.get(AUTHOR_KEY)
   if (!me) { me = uid(); store.set(AUTHOR_KEY, me) }
@@ -103,6 +114,7 @@ export function initComments({ frames, getPage }) {
   function closeDraft() {
     if (!draft) return
     const editing = draft._editing
+    draft._sheet?.remove(); stopKeyboard?.()
     draft.remove(); draft = null
     if (editing) renderPosted(editing) // cancelled an edit: put the original back
   }
@@ -118,6 +130,7 @@ export function initComments({ frames, getPage }) {
     el.innerHTML = `
       <span class="cmt-pin">A</span>
       <div class="cmt-box">
+        <div class="cmt-field">
         <textarea rows="1" placeholder="Leave me a comment…" aria-label="Your comment"></textarea>
         <div class="cmt-bar">
           <button type="button" class="cmt-ic" data-act="emoji" data-tip="Emoji" aria-label="Add an emoji">${ICON.emoji}</button>
@@ -125,6 +138,7 @@ export function initComments({ frames, getPage }) {
           <span class="cmt-sp"></span>
           <button type="button" class="cmt-who" data-act="who"><i></i><span>Add your name</span></button>
           <button type="button" class="cmt-send" data-act="send" aria-label="Post comment">${ICON.send}</button>
+        </div>
         </div>
         <div class="cmt-id" hidden>
           <input type="text" name="name" placeholder="Your name" autocomplete="name">
@@ -136,14 +150,23 @@ export function initComments({ frames, getPage }) {
     host.appendChild(el)
     draft = el
     el._editing = editing
+    const box = el.querySelector('.cmt-box')
+    if (isPhone()) {
+      const sheet = document.createElement('div')
+      sheet.className = 'cmt cmt-sheet'
+      sheet.appendChild(box)
+      document.body.appendChild(sheet)
+      el._sheet = sheet
+      followKeyboard(sheet)
+    }
 
-    const ta = el.querySelector('textarea')
-    const send = el.querySelector('.cmt-send')
+    const ta = box.querySelector('textarea')
+    const send = box.querySelector('.cmt-send')
     const pinEl = el.querySelector('.cmt-pin')
-    const who = el.querySelector('.cmt-who span')
-    const idBox = el.querySelector('.cmt-id')
+    const who = box.querySelector('.cmt-who span')
+    const idBox = box.querySelector('.cmt-id')
     const [nameIn, mailIn] = idBox.querySelectorAll('input')
-    const emojiPop = el.querySelector('.cmt-emoji'), mentionPop = el.querySelector('.cmt-mention')
+    const emojiPop = box.querySelector('.cmt-emoji'), mentionPop = box.querySelector('.cmt-mention')
     const sync = () => {
       send.classList.toggle('ready', !!ta.value.trim())
       ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 160) + 'px'; ta.style.overflowY = ta.scrollHeight > 160 ? 'auto' : 'hidden'
@@ -193,7 +216,7 @@ export function initComments({ frames, getPage }) {
       closeDraft(); renderPosted(c)
     }
 
-    el.addEventListener('click', (e) => {
+    box.addEventListener('click', (e) => {
       e.stopPropagation()
       const act = e.target.closest('[data-act]')?.dataset.act
       const emo = e.target.closest('[data-emoji]')?.dataset.emoji
@@ -202,7 +225,7 @@ export function initComments({ frames, getPage }) {
       if (who) { pickMention(who.dataset.mention); return }
       if (act === 'emoji') { const show = emojiPop.hidden; closePops(); emojiPop.hidden = !show; return }
       if (act === 'at') { insert('@'); updateMentions(); return }
-      if (act === 'who') { idBox.hidden = !idBox.hidden; el.querySelector('.cmt-who').classList.toggle('on', !idBox.hidden); if (!idBox.hidden) nameIn.focus(); return }
+      if (act === 'who') { idBox.hidden = !idBox.hidden; box.querySelector('.cmt-who').classList.toggle('on', !idBox.hidden); if (!idBox.hidden) nameIn.focus(); return }
       if (act === 'send') return post()
       if (!e.target.closest('.cmt-pop')) closePops()
     })
@@ -211,7 +234,7 @@ export function initComments({ frames, getPage }) {
       updateMentions()
     })
     nameIn.addEventListener('input', () => { who.textContent = nameIn.value.trim() || 'Add your name'; pinEl.textContent = initial(nameIn.value) })
-    el.addEventListener('keydown', (e) => {
+    box.addEventListener('keydown', (e) => {
       if (!mentionPop.hidden && e.target === ta && ['ArrowDown', 'ArrowUp', 'Enter', 'Tab'].includes(e.key)) {
         e.preventDefault(); e.stopPropagation()
         const list = opts(), i = list.findIndex((b) => b.classList.contains('active'))
@@ -223,7 +246,7 @@ export function initComments({ frames, getPage }) {
       if (e.key === 'Enter' && !e.shiftKey && (e.target === ta || e.target.tagName === 'INPUT')) { e.preventDefault(); post() }
     })
     // the page's smooth scroll (and the Home hero) listen for the wheel: keep it inside the pickers
-    el.querySelectorAll('.cmt-pop').forEach((p) => {
+    box.querySelectorAll('.cmt-pop').forEach((p) => {
       p.setAttribute('data-lenis-prevent', '')
       p.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true })
     })
@@ -253,10 +276,10 @@ export function initComments({ frames, getPage }) {
   // a click outside an empty composer dismisses it
   document.addEventListener('pointerdown', (e) => {
     if (!draft || e.target.closest('.cmt')) return
-    if (draft._editing || (!draft.querySelector('textarea').value.trim() && !active)) closeDraft()
+    if (draft._editing || (!draftText().trim() && !active)) closeDraft()
   })
 
   return {
-    setActive(v) { active = v; document.body.classList.toggle('commenting', v); if (!v && draft && !draft.querySelector('textarea').value.trim()) closeDraft() },
+    setActive(v) { active = v; document.body.classList.toggle('commenting', v); if (!v && draft && !draftText().trim()) closeDraft() },
   }
 }

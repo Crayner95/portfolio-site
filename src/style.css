@@ -151,15 +151,15 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px }
 @media (max-width: 720px) { .cards { grid-template-columns: 1fr } }
 .card { background: var(--page); border-radius: 18px; padding: 8px; box-shadow: 0 0 0 1px var(--line), var(--shadow-sm); cursor: pointer; transition: transform .45s var(--ease), box-shadow .45s var(--ease) }
-.card:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line), var(--shadow-md) }
+@media (hover: hover) and (pointer: fine) { .card:hover { transform: translateY(-4px); box-shadow: 0 0 0 1px var(--line), var(--shadow-md) } }
 .cover { aspect-ratio: 16 / 10; border-radius: 11px; display: grid; place-items: center; overflow: hidden; position: relative; color: #fff }
 .cover span { position: relative; font: 700 44px/1 var(--sans); letter-spacing: -.03em; transition: transform .6s var(--ease) }
-.card:hover .cover span { transform: scale(1.04) }
+@media (hover: hover) and (pointer: fine) { .card:hover .cover span { transform: scale(1.04) } }
 .cover::before { content: ''; position: absolute; inset: -20%; transition: transform .9s var(--ease) }
-.card:hover .cover::before { transform: rotate(8deg) scale(1.05) }
+@media (hover: hover) and (pointer: fine) { .card:hover .cover::before { transform: rotate(8deg) scale(1.05) } }
 [data-tone="knock"] .cover { background: #fff; color: #1d223b; box-shadow: inset 0 0 0 1px rgba(29,34,59,.06) }
 [data-tone="knock"] .cover::before { background: radial-gradient(40% 55% at 50% 50%, rgba(81,255,213,.14), transparent 75%) }
-.card[data-tone="knock"]:hover .cover::before { transform: none }
+@media (hover: hover) and (pointer: fine) { .card[data-tone="knock"]:hover .cover::before { transform: none } }
 /* Knock tile: white, the Knock wordmark as the title, soft static ripples in its colours spreading out behind it */
 .cover-logo { position: relative; z-index: 2; width: 44%; height: auto; transform: translateX(3%); transition: transform .6s var(--ease) }
 /* hover: the wordmark and ripples ease back, the case study's first screen glides up in their place */
@@ -171,9 +171,12 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .5s cubic-bezier(.16,1,.3,1)
 }
 .cover-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0 }
-.card[data-tone="knock"]:hover .cover-logo, .card[data-tone="knock"]:focus-visible .cover-logo { transform: translateX(3%) translateY(-24%) scale(.9); opacity: 0 }
-.card[data-tone="knock"]:hover .cover-mark, .card[data-tone="knock"]:focus-visible .cover-mark { transform: scale(1.12); opacity: .55 }
-.card[data-tone="knock"]:hover .cover-shot, .card[data-tone="knock"]:focus-visible .cover-shot { opacity: 1; transform: none; transition-delay: .05s }
+.card[data-tone="knock"]:focus-visible .cover-logo { transform: translateX(3%) translateY(-24%) scale(.9); opacity: 0 }
+@media (hover: hover) and (pointer: fine) { .card[data-tone="knock"]:hover .cover-logo { transform: translateX(3%) translateY(-24%) scale(.9); opacity: 0 } }
+.card[data-tone="knock"]:focus-visible .cover-mark { transform: scale(1.12); opacity: .55 }
+@media (hover: hover) and (pointer: fine) { .card[data-tone="knock"]:hover .cover-mark { transform: scale(1.12); opacity: .55 } }
+.card[data-tone="knock"]:focus-visible .cover-shot { opacity: 1; transform: none; transition-delay: .05s }
+@media (hover: hover) and (pointer: fine) { .card[data-tone="knock"]:hover .cover-shot { opacity: 1; transform: none; transition-delay: .05s } }
 @media (prefers-reduced-motion: reduce) { .cover-shot { transform: none } }
 .cover-mark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; pointer-events: none }
 .cover-mark i {
@@ -197,6 +200,7 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 .about-intro .tag { margin: 18px 0 16px; padding: 4px 10px; border-radius: 999px; font-weight: 500; line-height: 14px }
 .about-intro h2 { font: 600 22px/1.25 var(--sans); letter-spacing: -.02em; margin-bottom: 16px }
 .about-intro p { font-size: 16px; line-height: 24px; color: var(--fg-2); margin-bottom: 16px }
+.about-intro p strong { font-weight: 700; color: var(--fg) } /* a few words stand out, just a touch bolder */
 .about-intro .btn { margin-top: 10px }
 .row { display: grid; grid-template-columns: 165px minmax(0, 400px); margin-top: 120px; align-items: start }
 .row h4 { font: 500 14px/17.5px var(--sans); margin-top: 4px }
@@ -223,7 +227,7 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   transition: opacity .16s cubic-bezier(.22,1,.36,1), translate .24s cubic-bezier(.22,1,.36,1);
 }
 .folder:hover .tool-item, .folder:focus-visible .tool-item, .folder.is-preview .tool-item {
-  transform: translate(calc(var(--d) * 50px), calc(-44px + var(--d2) * 3.5px + var(--lift, 0px))) rotate(calc(var(--d) * 8deg)) scale(calc(1.24 * var(--s, 1)));
+  transform: translate(calc(var(--d) * var(--fan, 50px)), calc(-44px + var(--d2) * 3.5px + var(--lift, 0px))) rotate(calc(var(--d) * 8deg)) scale(calc(var(--fan-s, 1.24) * var(--s, 1)));
 }
 .folder:hover .tool-item figcaption, .folder:focus-visible .tool-item figcaption, .folder.is-preview .tool-item figcaption { opacity: 1; translate: -50% 0; transition-delay: calc(var(--delay) + .12s) }
 /* labels keep one size whatever the icon's size, and every other one sits a row higher so neighbours never touch */
@@ -279,6 +283,14 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
 .agent.talking .bubble { opacity: 1; transform: none }
+/* phones: agents show just their avatar, not the full name tag */
+@media (max-width: 760px) {
+  .agent .label { font-size: 0; gap: 0; padding: 3px }
+  .agent .bubble { top: 30px; max-width: 200px }
+}
+.team-card[data-agent] { cursor: pointer; position: relative }
+.sparkle { position: fixed; z-index: 80; pointer-events: none; display: block }
+body.agent-wave, body.agent-wave * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ctext x='2' y='27' font-size='26'%3E%F0%9F%91%8B%3C/text%3E%3C/svg%3E") 14 14, pointer !important }
 .setup-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden }
 .setup-sel { position: absolute; left: 0; top: 0; border: 1.5px solid var(--brand); opacity: 0; visibility: hidden }
 .setup-chip { position: absolute; left: 0; top: 0; padding: 4px 8px; border-radius: 6px; background: var(--c, var(--brand)); color: #fff; font: 600 12px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.15); opacity: 0; visibility: hidden }
@@ -445,11 +457,28 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .cmt-head span { color: rgba(255,255,255,.5) }
 .cmt-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
 @keyframes pop { from { transform: translateY(-100%) scale(0) } }
+/* phones: the composer is a bottom sheet docked on the keyboard; the pin stays where you tapped */
+.cmt-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); top: auto; z-index: 90; font: 400 15px/1.4 var(--geist) }
+.cmt-sheet .cmt-box {
+  position: relative; left: auto; top: auto; width: auto; border: 0; border-radius: 22px 22px 0 0;
+  padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 32px -12px rgba(0,0,0,.4);
+  animation: cmt-sheet-in .3s var(--ease)
+}
+.cmt-sheet .cmt-field { border: 1.5px solid transparent; border-radius: 16px; transition: border-color .2s }
+.cmt-sheet .cmt-field:focus-within { border-color: var(--brand) }
+.cmt-sheet .cmt-box textarea { font-size: 16px } /* 16px stops iOS zooming in on focus */
+.cmt-sheet .cmt-id { padding: 10px 2px 0 } .cmt-sheet .cmt-id input { height: 42px; font-size: 16px }
+.cmt-sheet .cmt-pop { left: 12px; right: 12px; width: auto; top: auto; bottom: calc(100% + 8px) }
+.cmt-sheet .cmt-ic::after { display: none }
+@keyframes cmt-sheet-in { from { transform: translateY(100%) } }
 @keyframes cmt-in { from { opacity: 0; transform: scale(.96) translateY(-4px) } }
 
 @media (max-width: 760px) {
   .about-intro { margin-left: 0 } .row { grid-template-columns: 1fr; gap: 16px; margin-top: 80px }
-  .obj-drag { width: calc(var(--w) * .6) } .hello { font-size: 24px } .work-head { flex-direction: column; align-items: start } .work-head p { text-align: left }
+  .tool kbd { display: none } .tool { padding: 7px 9px } /* phones: just the icons in the menu bar */
+  .obj-drag { left: var(--mx, var(--x)); top: var(--my, var(--y)); width: calc(var(--w) * .42) } .hello { font-size: 24px }
+  /* toolkit folder: centred in the column, with a tighter fan so it fits a phone */
+  .folder { justify-self: center; margin-top: 56px; --fan: 34px; --fan-s: 1.02 } .work-head { flex-direction: column; align-items: start } .work-head p { text-align: left }
 }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important } }
 .presence[hidden], .follow-ring[hidden] { display: none }
@@ -501,6 +530,15 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .offclock u.below img { bottom: auto; top: calc(100% - 10px); transform: translateY(-8px) scale(.5) rotate(var(--tilt)) }
 .offclock u.below:hover img { transform: translateY(0) scale(1) rotate(calc(var(--tilt, -12deg) / 3)) }
 .offclock u:hover img { opacity: 1; transform: translateY(0) scale(1) rotate(calc(var(--tilt, -12deg) / 3)) }
+/* touch screens have no hover: the little pictures stand in for the words, in small circles */
+@media (hover: none) {
+  .offclock u { text-decoration: none; display: inline-block; vertical-align: middle; line-height: 0 }
+  .offclock .oc-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap } /* still read out by screen readers */
+  .offclock u img, .offclock u.below img {
+    position: static; display: block; width: 34px; height: 34px; padding: 4px; margin: -4px 1px 0; border-radius: 50%; object-fit: contain;
+    background: var(--chip); box-shadow: 0 0 0 1px var(--line); opacity: 1; transform: none; translate: none
+  }
+}
 .weather { margin-top: 6px; font-size: 14px }
 
 /* ---------- footer ---------- */
