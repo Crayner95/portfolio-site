@@ -136,7 +136,7 @@ export function initComments({ frames, getPage, onExit }) {
       <span class="cmt-pin">A</span>
       <div class="cmt-box">
         <div class="cmt-field">
-        <textarea rows="1" placeholder="Leave me a comment…" aria-label="Your comment"></textarea>
+        <textarea rows="1" placeholder="Leave me a comment…" aria-label="Your comment" autocomplete="off" enterkeyhint="send"></textarea>
         <div class="cmt-bar">
           <button type="button" class="cmt-ic" data-act="emoji" data-tip="Emoji" aria-label="Add an emoji">${ICON.emoji}</button>
           <button type="button" class="cmt-ic" data-act="at" data-tip="Mention" aria-label="Mention Celine">${ICON.at}</button>
