@@ -40,6 +40,23 @@ export const ROSTER = [
 const ROAMERS = ['Dori', 'Bifur', 'Fili']
 export const byName = (n) => ROSTER.find((a) => a.name === n)
 
+// speech bubbles type themselves out: a moment of "…", then the words, letter by letter
+const typing = new WeakMap()
+export function typeOut(bubble, text) {
+  typing.get(bubble)?.()
+  if (!text) { bubble.textContent = ''; return }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { bubble.textContent = text; return }
+  let i = 0, timer
+  bubble.innerHTML = '<span class="typing"><b></b><b></b><b></b></span>'
+  const step = () => {
+    i++
+    bubble.textContent = text.slice(0, i)
+    if (i < text.length) timer = setTimeout(step, text[i - 1] === ' ' ? 40 : 24 + Math.random() * 30)
+  }
+  timer = setTimeout(step, 380)
+  typing.set(bubble, () => clearTimeout(timer))
+}
+
 // little blob face used on cards, presence and labels
 export const face = (a, size = 18) => `<span class="face s${a.shape ?? 0}" style="--c:${a.c};--fs:${size}px"><b></b><b></b></span>`
 // face inside a white circle: used in name tags, presence and chat
@@ -153,8 +170,8 @@ export function initAgents({ frame, lenis }) {
   const draw = (a) => a.view.snap() // only for placing instantly
 
   // agents only speak while they're actually doing something
-  const say = (a, text) => { a.el.querySelector('.bubble').textContent = text; a.el.classList.add('talking') }
-  const hush = (a) => a.el.classList.remove('talking')
+  const say = (a, text) => { typeOut(a.el.querySelector('.bubble'), text); a.el.classList.add('talking') }
+  const hush = (a) => { a.el.classList.remove('talking'); typing.get(a.el.querySelector('.bubble'))?.() }
 
   // ---------- staying out of the way ----------
   const pointer = { x: -9999, y: -9999 } // in page coordinates

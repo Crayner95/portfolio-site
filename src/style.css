@@ -287,6 +287,8 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
 .agent.talking .bubble { opacity: 1; transform: none }
+.bubble .typing { display: inline-flex; gap: 3px; padding: 4px 1px } .bubble .typing b { width: 5px; height: 5px; border-radius: 50%; background: currentColor; opacity: .5; animation: blink 1s infinite }
+.bubble .typing b:nth-child(2) { animation-delay: .15s } .bubble .typing b:nth-child(3) { animation-delay: .3s }
 /* phones: agents show just their avatar, not the full name tag */
 @media (max-width: 760px) {
   .agent .label { font-size: 0; gap: 0; padding: 3px }
@@ -535,11 +537,11 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .offclock u:hover img { opacity: 1; transform: translateY(0) scale(1) rotate(calc(var(--tilt, -12deg) / 3)) }
 /* touch screens have no hover: the little pictures stand in for the words, in small circles */
 @media (hover: none) {
-  .offclock { line-height: 52px }
+  .offclock { line-height: 44px }
   .offclock u { text-decoration: none; display: inline-block; vertical-align: middle; line-height: 0 }
   .offclock .oc-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap } /* still read out by screen readers */
   .offclock u img, .offclock u.below img {
-    position: static; display: block; width: 45px; height: 45px; padding: 5px; margin: -6px 2px 0; border-radius: 50%; object-fit: contain;
+    position: static; display: block; width: 38px; height: 38px; padding: 4px; margin: -5px 2px 0; border-radius: 50%; object-fit: contain;
     background: var(--chip); box-shadow: 0 0 0 1px var(--line); opacity: 1; transform: none; translate: none
   }
 }

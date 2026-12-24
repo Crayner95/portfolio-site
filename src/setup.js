@@ -1,5 +1,5 @@
 import gsap from 'gsap'
-import { byName, pip } from './agents.js'
+import { byName, pip, typeOut } from './agents.js'
 import { clickPulse } from './figma-ui.js'
 
 // When you land on a page, two agents finish setting it up in front of you:
@@ -67,7 +67,7 @@ export function initSetup() {
     return {
       a, el, p, tl, draw,
       to: (target, d = 0.5, ease = 'power2.inOut') => curve(p, target, d, ease, draw),
-      say: (t) => { el.querySelector('.bubble').textContent = t; el.classList.toggle('talking', !!t) },
+      say: (t) => { if (t) typeOut(el.querySelector('.bubble'), t); el.classList.toggle('talking', !!t) },
       leave: (exit) => { tl.add(() => el.classList.remove('talking')).add(curve(p, exit, 0.6, 'power2.in', draw)).to(el, { autoAlpha: 0, duration: 0.25 }, '-=0.25').add(() => el.remove()) },
     }
   }
