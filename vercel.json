@@ -1,1 +1,10 @@
-{ "rewrites": [{ "source": "/(work|about)", "destination": "/index.html" }, { "source": "/work/:slug", "destination": "/index.html" }] }
+{
+  "framework": "vite",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "installCommand": "npm install",
+  "rewrites": [
+    { "source": "/(work|about)", "destination": "/index.html" },
+    { "source": "/work/:slug", "destination": "/index.html" }
+  ]
+}

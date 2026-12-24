@@ -8,22 +8,60 @@ import { clickPulse } from './figma-ui.js'
 // Every case becomes its own frame on the "Case Studies" page of the canvas.
 export const CASES = [
   {
-    slug: 'knock', name: 'Knock', tone: 'knock', color: '#506bff', year: '2026', tags: 'Product · Design system',
-    headline: '[The outcome for Knock’s users, in one line]',
-    intro: '[Two sentences: what Knock does, the problem you owned, and what you shipped.]',
-    role: 'Product design · Design system', team: ['Dori', 'Bifur', 'Kili'], teamNote: '[PM, 2 engineers]', outcome: '[Headline metric]',
+    device: { src: '/work/knock-performance.webp', alt: 'Knock Meeting Performance dashboard: meeting requests, booked meetings, deals and revenue, with a breakdown of how requests were resolved', caption: 'Meeting Performance: how leads request and book meetings across every link.' },
+    slug: 'knock', name: 'Knock', tone: 'knock', color: '#506bff', logo: '/logos/knock.svg',
+    sections: {
+      Context: { p: [
+        'I was brought in as a freelancer to design a single feature, and stayed on to help build the entire product.',
+        'We were a team of eight: a PM, the dev team, and me as the designer. That meant owning design end to end, from the first concepts to the components the devs built with.',
+      ] },
+      'The problem': { p: [
+        'B2B companies pay for website traffic they never get to talk to.',
+        'Most visitors leave without filling out a form, and the few who do often wait days for a reply. By then the interest is gone, so marketers buy more traffic to make up for it, and reps spend their days chasing leads that have already gone cold.',
+        'The hard part: one product serves two very different people. Marketers need to see what’s working, and reps need to act in seconds. The design had to work for both without slowing either down.',
+      ], quote: { text: 'Booking a meeting with a lead usually takes time, and 3 different platforms used at once.', who: 'A sales rep', sub: 'Customer interview', av: '/me/quote-rep.svg' } },
+      'What I did': { h: 'Approach', shot: null, film: { src: '/work/knock-film.mp4', poster: '/work/knock-film-poster.jpg', w: 2200, h: 1042, label: 'Knock film: building a segment, routing, outreach and the lead view' }, p: [
+        'We built one place to set everything up, so the form could go.',
+        'Instead of juggling multiple platforms, teams set up the whole journey in Knock: who their customers are, the meeting links each rep shares, the rules that route a lead to the right person, and the outreach that follows up automatically.',
+        'Then they embed it on their website. The form disappears, and visitors with high intent can reach out on the platform they already use, whether that’s Slack, LinkedIn or WhatsApp, on their own terms.',
+      ] },
+      Outcome: { stats: null, p: [
+        'We gave control back to the people running the funnel.',
+        'Teams set up whole workflows in one place, then see everything that happens next: every lead that comes in, the data we add to each one, and what gets synced back to their CRM for them. Nothing happens out of sight, so they have the transparency and control they need to grow their pipeline.',
+        'We also made room for AI. Teams can hand a prospect off to an AI agent that answers for them. Before it talks to anyone, they can test it and pick the responses they like, so it sounds the way they want.',
+      ], pair: [
+        { src: '/work/knock-ai-routing.webp', alt: 'Chat routing rule in Knock: route the conversation to a Human Rep, the Discovery Agent (AI) or Disqualify', caption: 'Teams choose who answers: a rep, or the AI agent.' },
+        { src: '/work/knock-ai-review.webp', alt: 'Knock conversation: the AI agent answers a pricing question, then a rep takes over', caption: 'The agent answers, then a rep takes over.' },
+      ], film: { src: '/work/knock-ai-film.mp4', poster: '/work/knock-ai-film-poster.jpg', w: 2200, h: 1038, label: 'Knock AI agent: testing the chat and improving its responses' } },
+      'What I learned': { hidden: true },
+      'Spin-off': { after: 'Outcome', p: [
+        'We wanted people to connect with leads on the go.',
+        'So we started shaping a mobile card that each user can design and share from their phone, wherever they meet someone. It’s still in progress and going through QA now.',
+      ], phones: {
+        caption: 'Mobile card onboarding: welcome, your card, one-tap setup, and adding it to Apple Wallet.',
+        shots: [
+          ['/work/knock-card-1.webp', 'Welcome to your Digital Card screen with sample cards and the Knock logo'],
+          ['/work/knock-card-2.webp', 'Your Digital Card is Here: a rep card with Chat with LinkedIn, WhatsApp and Slack buttons'],
+          ['/work/knock-card-3.webp', 'One-Tap Setup and Use: tap the phone near a reader to share the card'],
+          ['/work/knock-card-4.webp', 'Instant Access in Wallet: the card saved in Apple Wallet'],
+        ],
+      } },
+    }, year: '2024–Now', tags: 'Product · Design system',
+    headline: 'From dead-end forms to conversations that convert',
+    intro: 'Knock reveals who’s behind anonymous visits to a B2B website, enriches every lead, syncs it to the CRM, and gets reps reaching out while interest is still high. I joined as the first designer and have shaped the product end to end.',
+    role: 'Product design · Design system', team: [['Dori', 'Stav', 'PM'], ['Bifur', 'Dev team']], outcome: '4 new customers since I joined',
   },
   {
     slug: 'cybersecurity', name: 'Cybersecurity', tone: 'cyber', color: '#2eb67d', year: '2025', tags: 'Product · Data',
     headline: '[What analysts can do now that they couldn’t before]',
     intro: '[Two sentences: the product, who uses it, and the hard part you solved.]',
-    role: 'Product design', team: ['Nori', 'Dori', 'Gandalf'], teamNote: '[PM, engineering team]', outcome: '[Headline metric]',
+    role: 'Product design', team: [['Nori', '[PM name]', 'PM'], ['Dori', 'Dev team']], outcome: '[Headline metric]',
   },
   {
     slug: 'gis', name: 'GIS', tone: 'gis', color: '#3acbe9', year: '2025', tags: 'Product · Maps',
     headline: '[How the map made a complex job simple]',
     intro: '[Two sentences: the product, the people on the map, and what changed for them.]',
-    role: 'Product design', team: ['Nori', 'Fili', 'Bofur'], teamNote: '[PM, GIS engineers]', outcome: '[Headline metric]',
+    role: 'Product design', team: [['Nori', '[PM name]', 'PM'], ['Fili', 'GIS engineers']], outcome: '[Headline metric]',
   },
 ]
 const SECTIONS = [
@@ -33,17 +71,34 @@ const SECTIONS = [
   { h: 'Outcome', p: ['[What shipped, and what moved.]'], stats: [['[+00%]', '[metric one]'], ['[00]', '[metric two]'], ['[0×]', '[metric three]']] },
   { h: 'What I learned', p: ['[One honest reflection: what you would do differently next time.]'] },
 ]
+// default sections, plus any extra ones a case adds with `after: '<section>'` (e.g. a Spin-off after Outcome)
+const caseSections = (c) => {
+  const list = SECTIONS.map((s) => ({ ...s, ...(c.sections?.[s.h] || {}) }))
+  for (const [h, v] of Object.entries(c.sections || {})) {
+    if (!v.after || SECTIONS.some((s) => s.h === h)) continue
+    const i = list.findIndex((s) => s.h === v.after)
+    list.splice(i < 0 ? list.length : i + 1, 0, { h, p: [], ...v })
+  }
+  return list.filter((s) => !s.hidden)
+}
 
 const X_ICON = '<svg viewBox="0 0 16 16" width="14" height="14"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>'
 const FRAME_ICON = '<svg viewBox="0 0 12 12" width="11" height="11"><path d="M3.5 1v10M8.5 1v10M1 3.5h10M1 8.5h10" stroke="currentColor" stroke-width="1.1" fill="none"/></svg>'
 
+// a case with a logo shows it on a white tile; the others keep their colour square
+const device = (d, cls = '', load = 'lazy') => `<figure class="case-device ${cls}"><div class="cd-stage"><div class="cd-laptop"><img src="${d.src}" alt="${d.alt}" loading="${load}" decoding="async"></div></div>${d.caption ? `<figcaption>${d.caption}</figcaption>` : ''}</figure>`
+const film = (f, cls = '') => `<figure class="case-film ${cls}"><video src="${f.src}" width="${f.w || 1600}" height="${f.h || 900}"${f.poster ? ` poster="${f.poster}"` : ''} muted loop playsinline preload="metadata" aria-label="${f.label}"></video><button class="film-toggle" aria-label="Pause film"><svg viewBox="0 0 16 16" width="14" height="14"><path class="i-pause" d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path class="i-play" d="M5.5 3.2v9.6L13 8z" fill="currentColor"/></svg></button></figure>`
+const logoVars = (c) => c.logo ? `--logo:url(${c.logo});--tile:#fff` : ''
+
 function caseHTML(c, i) {
   const next = CASES[(i + 1) % CASES.length]
-  const team = `<span class="case-team"><img src="/me/celine.jpg" alt="${OWNER.name}">${c.team.map((n) => pip(byName(n), 26)).join('')}</span>`
+  // each avatar pops up on hover with a tooltip: name, then the role in fainter grey
+  const tip = (name, sub) => `<em class="ct-tip"><b>${name}</b>${sub ? ` · ${sub}` : ''}</em>`
+  const team = `<span class="case-team"><span class="ct" tabindex="0"><img src="/me/celine.jpg" alt="${OWNER.name}">${tip(OWNER.name.split(' ')[0], 'Design')}</span>${c.team.map(([agent, name, sub]) => `<span class="ct" tabindex="0" aria-label="${name}${sub ? `, ${sub}` : ''}">${pip(byName(agent), 26)}${tip(name, sub)}</span>`).join('')}</span>`
   return `
   <button class="case-close" aria-label="Close ${c.name} and go back to Work">${X_ICON}</button>
   <div class="frame-scroll"><div class="frame-inner">
-    <article class="case" data-tone="${c.tone}" style="--tone:${c.color}">
+    <article class="case" data-tone="${c.tone}" style="--tone:${c.color};${logoVars(c)}">
       <header class="case-head">
         <div>
           <span class="case-chip"><i></i>${c.name}</span>
@@ -53,17 +108,21 @@ function caseHTML(c, i) {
       </header>
       <dl class="case-meta">
         <div><dt>Role</dt><dd>${c.role}</dd></div>
-        <div><dt>Team</dt><dd>${team}<small>${c.teamNote}</small></dd></div>
+        <div><dt>Team</dt><dd>${team}</dd></div>
         <div><dt>Year</dt><dd>${c.year}</dd></div>
         <div><dt>Outcome</dt><dd>${c.outcome}</dd></div>
       </dl>
-      <div class="cover case-cover"><span>${c.name}</span></div>
-      ${SECTIONS.map((s, k) => `
+      ${c.film ? film(c.film, 'case-cover-film') : c.device ? device(c.device, 'case-cover-device', 'eager') : `<div class="cover case-cover"><span>${c.name}</span></div>`}
+      ${caseSections(c).map((s, k) => `
       <section class="case-sec">
         <h2><span>${String(k + 1).padStart(2, '0')}</span>${s.h}</h2>
         <div class="case-body">
           ${s.p.map((t) => `<p>${t}</p>`).join('')}
-          ${s.shot ? `<figure class="case-shot"><div>${s.shot}</div></figure>` : ''}
+          ${s.quote ? `<figure class="case-quote"><blockquote><p>“${s.quote.text}”</p></blockquote><figcaption><img src="${s.quote.av}" alt=""><span><b>${s.quote.who}</b>${s.quote.sub}</span></figcaption></figure>` : ''}
+          ${s.device ? device(s.device) : ''}
+          ${s.phones ? `<figure class="case-phones"><div class="ph-stage">${s.phones.shots.map(([src, alt]) => `<img src="${src}" alt="${alt}" loading="eager" decoding="async">`).join('')}</div>${s.phones.caption ? `<figcaption>${s.phones.caption}</figcaption>` : ''}</figure>` : ''}
+          ${s.pair ? `<div class="case-pair">${s.pair.map((d) => `<figure><div class="cp-stage"><img src="${d.src}" alt="${d.alt}" loading="eager" decoding="async"></div><figcaption>${d.caption}</figcaption></figure>`).join('')}</div>` : ''}
+          ${s.film ? film(s.film) : s.shot ? `<figure class="case-shot"><div>${s.shot}</div></figure>` : ''}
           ${s.stats ? `<div class="case-stats">${s.stats.map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>` : ''}
         </div>
       </section>`).join('')}
@@ -191,7 +250,7 @@ export function initCases(api) {
   // ---------- toolbar: grid + case switcher ----------
   const toolbar = $('.toolbar'), siteBar = $('.site-bar', toolbar), caseBar = $('.case-bar', toolbar)
   const gridBtn = $('.cb-grid', caseBar), switchBtn = $('.cb-switch', caseBar), menu = $('.cb-menu', caseBar)
-  menu.innerHTML = CASES.map((c, i) => `<button role="menuitemradio" data-i="${i}" style="--tone:${c.color}"><i></i><span>${c.name}</span><em>${c.year}</em></button>`).join('')
+  menu.innerHTML = CASES.map((c, i) => `<button role="menuitemradio" data-i="${i}" style="--tone:${c.color};${logoVars(c)}"><i></i><span>${c.name}</span><em>${c.year}</em></button>`).join('')
   function setBar(mode, instant = false) {
     const show = mode === 'case' ? caseBar : siteBar, hide = mode === 'case' ? siteBar : caseBar
     if (!show.hidden && hide.hidden) return
@@ -210,6 +269,8 @@ export function initCases(api) {
   function syncSwitch() {
     const c = CASES[idx]
     switchBtn.style.setProperty('--tone', c.color)
+    switchBtn.style.setProperty('--logo', c.logo ? `url(${c.logo})` : 'none')
+    switchBtn.style.setProperty('--tile', c.logo ? '#fff' : c.color)
     $('span', switchBtn).textContent = c.name
     menu.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-checked', i === idx))
   }
@@ -359,6 +420,19 @@ export function initCases(api) {
     f.addEventListener('click', () => { if (overview && !busy) zoomInto(i) })
   })
   // the squares button is 'home': Kili clicks the Site page for you and you land back on Work
+  // case films: play only while on screen, with a pause/play toggle like the reference
+  const filmIO = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
+    if (isIntersecting && !v.dataset.paused) v.play().catch(() => {})
+    else v.pause()
+  }), { threshold: 0.35 })
+  document.querySelectorAll('.case-film video').forEach((v) => filmIO.observe(v))
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.film-toggle'); if (!b) return
+    e.stopPropagation()
+    const v = b.parentElement.querySelector('video')
+    if (v.paused) { delete v.dataset.paused; v.play() } else { v.dataset.paused = '1'; v.pause() }
+    b.classList.toggle('is-paused', v.paused); b.setAttribute('aria-label', v.paused ? 'Play film' : 'Pause film')
+  })
   gridBtn.addEventListener('click', () => close())
   switchBtn.addEventListener('click', (e) => { e.stopPropagation(); openMenu(menu.hidden) })
   menu.addEventListener('click', (e) => {

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" width="72" height="72">
+  <!-- simple illustrated avatar: a sales rep, used for the quote on the Knock case -->
+  <defs><clipPath id="c"><circle cx="36" cy="36" r="36"/></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="72" height="72" fill="#dfe5ff"/>
+    <!-- shoulders / shirt -->
+    <path d="M10 72c0-14 11.6-22 26-22s26 8 26 22z" fill="#506bff"/>
+    <path d="M29 50.5l7 8 7-8" fill="#fff"/>
+    <!-- neck -->
+    <rect x="31" y="40" width="10" height="11" rx="4" fill="#d9a07a"/>
+    <!-- face -->
+    <ellipse cx="36" cy="31" rx="12.5" ry="14" fill="#e8b48f"/>
+    <!-- ears -->
+    <ellipse cx="23.6" cy="32" rx="2.6" ry="3.6" fill="#e0a882"/>
+    <ellipse cx="48.4" cy="32" rx="2.6" ry="3.6" fill="#e0a882"/>
+    <!-- hair -->
+    <path d="M23.5 29c-1.2-10 5-16.5 13-16.5 8.6 0 14 6 12.6 16-1.4-4.2-4.4-7-9.6-7.6-4.4 3-10.6 3.6-16 8.1z" fill="#3b2a22"/>
+    <!-- short beard -->
+    <path d="M24.6 34c.8 8.2 5.6 11.4 11.4 11.4s10.6-3.2 11.4-11.4c-1.6 3.4-4 4.8-6.4 4.6-1.6 1.4-3.2 1.8-5 1.8s-3.4-.4-5-1.8c-2.4.2-4.8-1.2-6.4-4.6z" fill="#3b2a22" opacity=".85"/>
+    <!-- eyes + brows -->
+    <circle cx="31.4" cy="30.6" r="1.4" fill="#2a1f1a"/>
+    <circle cx="40.6" cy="30.6" r="1.4" fill="#2a1f1a"/>
+    <path d="M28.6 26.8q2.8-1.6 5.6 0M37.8 26.8q2.8-1.6 5.6 0" stroke="#3b2a22" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <!-- mouth -->
+    <path d="M33 37.6q3 1.8 6 0" stroke="#7a3f2c" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

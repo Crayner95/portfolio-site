@@ -5,6 +5,7 @@ import '@fontsource/roboto-mono/500.css'
 import '@fontsource/inter/400.css'
 import '@fontsource/inter/500.css'
 import '@fontsource/inter/600.css'
+import '@fontsource-variable/geist'
 import './style.css'
 import gsap from 'gsap'
 import { Draggable } from 'gsap/Draggable'
@@ -247,7 +248,7 @@ initVariables({
     html.classList.add('theme-fade') // colours ease over instead of snapping
     html.dataset.theme = t
     localStorage.setItem('theme', t)
-    clearTimeout(themeFade); themeFade = setTimeout(() => html.classList.remove('theme-fade'), 600)
+    clearTimeout(themeFade); themeFade = setTimeout(() => html.classList.remove('theme-fade'), 400)
   },
 })
 

@@ -84,9 +84,9 @@ export function initVariables({ button, getTheme, setTheme }) {
   const glideTo = (el, fx = 0.5, fy = 0.6, o = {}) => {
     const r = el.getBoundingClientRect(), x = r.left + r.width * fx, y = r.top + r.height * fy
     const d = Math.hypot(x - hand.x, y - hand.y)
-    return new Promise((res) => arc(hand, x, y, { duration: speed(d, 0.55, 1.05), ease: 'power3.inOut', bend: -0.1, ...o, onComplete: res }))
+    return new Promise((res) => arc(hand, x, y, { duration: speed(d, 0.34, 0.65), ease: 'power3.inOut', bend: -0.1, ...o, onComplete: res }))
   }
-  const press = async (el) => { el?.classList.add('is-hover'); await wait(0.12); clickPulse(cur); await wait(0.12); el?.classList.remove('is-hover') }
+  const press = async (el) => { el?.classList.add('is-hover'); await wait(0.07); clickPulse(cur); await wait(0.07); el?.classList.remove('is-hover') }
 
   // ---------- open → switch mode → close ----------
   let busy = false
@@ -101,14 +101,14 @@ export function initVariables({ button, getTheme, setTheme }) {
     const b = button.getBoundingClientRect()
     Object.assign(hand, { x: b.left - 260, y: b.bottom + 220 }); view.snap()
     gsap.to(cur, { autoAlpha: 1, duration: 0.2 })
-    await glideTo(button, 0.55, 0.62, { duration: 0.75, ease: 'power3.out' })
+    await glideTo(button, 0.55, 0.62, { duration: 0.48, ease: 'power3.out' })
     await press(button)
 
     // the Variables panel drops open from the button
     placeMode(from, false)
     panel.classList.add('open')
-    await gsap.fromTo(panel, { autoAlpha: 0, scale: 0.94, y: -8 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.38, ease: 'power3.out', transformOrigin: '100% 0' })
-    await wait(0.15)
+    await gsap.fromTo(panel, { autoAlpha: 0, scale: 0.94, y: -8 }, { autoAlpha: 1, scale: 1, y: 0, duration: 0.26, ease: 'power3.out', transformOrigin: '100% 0' })
+    await wait(0.06)
 
     // he clicks the other mode: outline slides over, the site follows, a sweep runs down the tokens
     await glideTo(head(to), 0.35, 0.6)
@@ -116,18 +116,18 @@ export function initVariables({ button, getTheme, setTheme }) {
     placeMode(to, true)
     setTheme(to)
     gsap.fromTo(rows, { backgroundColor: 'rgba(13,153,255,0)' }, {
-      keyframes: [{ backgroundColor: 'rgba(13,153,255,.22)', duration: 0.14 }, { backgroundColor: 'rgba(13,153,255,0)', duration: 0.38 }],
-      stagger: 0.045, ease: 'none', delay: 0.15, clearProps: 'backgroundColor',
+      keyframes: [{ backgroundColor: 'rgba(13,153,255,.22)', duration: 0.09 }, { backgroundColor: 'rgba(13,153,255,0)', duration: 0.24 }],
+      stagger: 0.028, ease: 'none', delay: 0.08, clearProps: 'backgroundColor',
     })
-    await wait(0.15 + rows.length * 0.045 + 0.35)
+    await wait(0.08 + rows.length * 0.028 + 0.2)
 
     // and closes the panel
     const x = $('.vp-x', panel)
     await glideTo(x, 0.5, 0.55)
     await press(x)
-    await gsap.to(panel, { autoAlpha: 0, scale: 0.96, y: -6, duration: 0.24, ease: 'power2.in', transformOrigin: '100% 0' })
+    await gsap.to(panel, { autoAlpha: 0, scale: 0.96, y: -6, duration: 0.17, ease: 'power2.in', transformOrigin: '100% 0' })
     panel.classList.remove('open')
-    await new Promise((res) => arc(hand, hand.x - 160, hand.y + 260, { duration: 0.8, ease: 'power2.in', onComplete: res }))
+    await new Promise((res) => arc(hand, hand.x - 160, hand.y + 260, { duration: 0.5, ease: 'power2.in', onComplete: res }))
     gsap.to(cur, { autoAlpha: 0, duration: 0.2 })
     document.documentElement.classList.remove('vp-borrowed')
     busy = false
