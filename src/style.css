@@ -271,6 +271,10 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 .agents { position: absolute; inset: 0; pointer-events: none; z-index: 5 }
 .agent { position: absolute; left: 0; top: 0; z-index: 9; will-change: transform } /* cursors sit above the panels they work in */
 .agent svg { display: block; filter: drop-shadow(0 1px 1px rgba(0,0,0,.2)) }
+.agent .hand { display: none; position: absolute; left: -4px; top: -6px; transform-origin: 60% 90% }
+.agent.waving .arrow { visibility: hidden }
+.agent.waving .hand { display: block; animation: agent-wave .5s ease-in-out 4 alternate }
+@keyframes agent-wave { from { transform: rotate(-16deg) } to { transform: rotate(14deg) } }
 .agent .label {
   position: absolute; left: 16px; top: 16px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   font: 700 12px/1 var(--sans); color: #fff; background: var(--c); padding: 3px 10px 3px 3px; border-radius: 999px;
@@ -290,7 +294,6 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 }
 .team-card[data-agent] { cursor: pointer; position: relative }
 .sparkle { position: fixed; z-index: 80; pointer-events: none; display: block }
-body.agent-wave, body.agent-wave * { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='34' height='34' viewBox='0 0 34 34'%3E%3Ctext x='2' y='27' font-size='26'%3E%F0%9F%91%8B%3C/text%3E%3C/svg%3E") 14 14, pointer !important }
 .setup-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden }
 .setup-sel { position: absolute; left: 0; top: 0; border: 1.5px solid var(--brand); opacity: 0; visibility: hidden }
 .setup-chip { position: absolute; left: 0; top: 0; padding: 4px 8px; border-radius: 6px; background: var(--c, var(--brand)); color: #fff; font: 600 12px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.15); opacity: 0; visibility: hidden }
@@ -532,10 +535,11 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .offclock u:hover img { opacity: 1; transform: translateY(0) scale(1) rotate(calc(var(--tilt, -12deg) / 3)) }
 /* touch screens have no hover: the little pictures stand in for the words, in small circles */
 @media (hover: none) {
+  .offclock { line-height: 52px }
   .offclock u { text-decoration: none; display: inline-block; vertical-align: middle; line-height: 0 }
   .offclock .oc-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap } /* still read out by screen readers */
   .offclock u img, .offclock u.below img {
-    position: static; display: block; width: 34px; height: 34px; padding: 4px; margin: -4px 1px 0; border-radius: 50%; object-fit: contain;
+    position: static; display: block; width: 48px; height: 48px; padding: 5px; margin: -6px 2px 0; border-radius: 50%; object-fit: contain;
     background: var(--chip); box-shadow: 0 0 0 1px var(--line); opacity: 1; transform: none; translate: none
   }
 }

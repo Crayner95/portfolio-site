@@ -68,7 +68,8 @@ export function initAgents({ frame, lenis }) {
     el.dataset.agent = a.name
     el.style.setProperty('--c', a.c)
     el.innerHTML = `
-      <svg width="18" height="20" viewBox="0 0 18 20"><path d="M2 1.5l13.5 7.4-6 1.6-2.7 6z" fill="${a.c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg class="arrow" width="18" height="20" viewBox="0 0 18 20"><path d="M2 1.5l13.5 7.4-6 1.6-2.7 6z" fill="${a.c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <svg class="hand" width="22" height="22" viewBox="0 0 24 24"><path d="M8 21.5c-2.8 0-4.9-2.2-4.9-5V10a1.3 1.3 0 0 1 2.6 0v3.2h.6V4.6a1.3 1.3 0 0 1 2.6 0v7.5h.6V3a1.3 1.3 0 0 1 2.6 0v9.1h.6V4.4a1.3 1.3 0 0 1 2.6 0v9.4l1.7-2.2a1.35 1.35 0 0 1 2.1 1.7L16 19.3c-1.3 1.4-3 2.2-4.8 2.2Z" fill="${a.c}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
       <span class="label">${pip(a, 18)}${a.name}</span>
       <span class="bubble"></span>`
     layer.appendChild(el)
@@ -517,8 +518,9 @@ export function initAgents({ frame, lenis }) {
     const r = local(card)
     if (!a.shown) { a.x = r.x + r.w + rand(60, 140); a.y = r.y + rand(-40, r.h + 40); draw(a); show(a) }
     const narrow = scroller.clientWidth < 760
-    const tx = narrow ? Math.min(r.x + r.w * 0.38, scroller.clientWidth - 250) : r.x + r.w + 14
-    const ty = narrow ? r.y + 10 : r.y + r.h * 0.35
+    const fc = card.querySelector('.face'), f = fc ? local(fc) : { x: r.x + 18, y: r.y + 18, w: 34, h: 34 }
+    const tx = narrow ? f.x - 2 : r.x + r.w + 14 // phones: just under the card's avatar, so it stays visible
+    const ty = narrow ? f.y + f.h + 8 : r.y + r.h * 0.35
     a.tween = arc(a, tx, ty, { duration: 0.9, ease: 'power3.out' })
   }
   function dismiss(a) {
@@ -543,7 +545,6 @@ export function initAgents({ frame, lenis }) {
 
   // ---------- click a team card: that agent chimes in ----------
   const turn = {} // each agent works through their lines in order
-  let waveTimer
   team?.addEventListener('click', (e) => {
     const card = e.target.closest('.team-card[data-agent]')
     if (!card) return
@@ -552,13 +553,11 @@ export function initAgents({ frame, lenis }) {
     sparkle(card.querySelector('.face') || card, a.c)
     if (!a.summoned) summon(a, card)
     const i = turn[a.name] = ((turn[a.name] ?? -1) + 1) % a.hello.length
-    gsap.delayedCall(a.shown ? 0.15 : 0.5, () => say(a, a.hello[i]))
+    // their pointer turns into a waving hand while they say hi
+    gsap.delayedCall(a.shown ? 0.15 : 0.5, () => { say(a, a.hello[i]); a.el.classList.add('waving') })
     clearTimeout(a.helloTimer)
     // on touch screens there's no hover-out, so they head back once they've said their line
-    a.helloTimer = setTimeout(() => { hush(a); if (matchMedia('(hover: none)').matches) dismiss(a) }, 2800)
-    // the cursor waves back while they talk
-    document.body.classList.add('agent-wave')
-    clearTimeout(waveTimer); waveTimer = setTimeout(() => document.body.classList.remove('agent-wave'), 2800)
+    a.helloTimer = setTimeout(() => { hush(a); a.el.classList.remove('waving'); if (matchMedia('(hover: none)').matches) dismiss(a) }, 2800)
   })
 
   gsap.set(layer, { autoAlpha: 0 })
