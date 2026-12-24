@@ -157,8 +157,29 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 .card:hover .cover span { transform: scale(1.04) }
 .cover::before { content: ''; position: absolute; inset: -20%; transition: transform .9s var(--ease) }
 .card:hover .cover::before { transform: rotate(8deg) scale(1.05) }
-[data-tone="knock"] .cover { background: #121633 }
-[data-tone="knock"] .cover::before { background: radial-gradient(40% 50% at 30% 30%, #506bff, transparent), radial-gradient(35% 45% at 75% 75%, #8b5cf6, transparent) }
+[data-tone="knock"] .cover { background: #fff; color: #1d223b; box-shadow: inset 0 0 0 1px rgba(29,34,59,.06) }
+[data-tone="knock"] .cover::before { background: radial-gradient(40% 55% at 50% 50%, rgba(81,255,213,.14), transparent 75%) }
+.card[data-tone="knock"]:hover .cover::before { transform: none }
+/* Knock tile: white, the Knock wordmark as the title, soft static ripples in its colours spreading out behind it */
+.cover-logo { position: relative; z-index: 2; width: 44%; height: auto; transform: translateX(3%); transition: transform .6s var(--ease) }
+/* hover: the wordmark and ripples ease back, the case study's first screen glides up in their place */
+.cover-logo, .cover-mark { transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .6s cubic-bezier(.16,1,.3,1) }
+.cover-shot {
+  position: absolute; left: 9%; top: 13%; right: -1px; bottom: -1px; z-index: 3; border-radius: 12px 0 0 0; overflow: hidden; background: #fff;
+  box-shadow: 0 0 0 1px rgba(29,34,59,.08), 0 24px 48px -20px rgba(29,34,59,.35), 0 8px 16px -10px rgba(29,34,59,.2);
+  opacity: 0; transform: translate(6%, 16%); transform-origin: 100% 100%;
+  transition: transform .9s cubic-bezier(.16,1,.3,1), opacity .5s cubic-bezier(.16,1,.3,1)
+}
+.cover-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0 }
+.card[data-tone="knock"]:hover .cover-logo, .card[data-tone="knock"]:focus-visible .cover-logo { transform: translateX(3%) translateY(-24%) scale(.9); opacity: 0 }
+.card[data-tone="knock"]:hover .cover-mark, .card[data-tone="knock"]:focus-visible .cover-mark { transform: scale(1.12); opacity: .55 }
+.card[data-tone="knock"]:hover .cover-shot, .card[data-tone="knock"]:focus-visible .cover-shot { opacity: 1; transform: none; transition-delay: .05s }
+@media (prefers-reduced-motion: reduce) { .cover-shot { transform: none } }
+.cover-mark { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 1; pointer-events: none }
+.cover-mark i {
+  position: absolute; left: 0; top: 0; width: calc(170px + var(--k) * 96px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  border: 10px solid var(--rc); opacity: calc(.42 - var(--k) * .07); filter: blur(8px)
+}
 [data-tone="cyber"] .cover { background: #071a17 }
 [data-tone="cyber"] .cover::before { background: radial-gradient(45% 50% at 70% 30%, #2eb67d, transparent), repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 14px) }
 [data-tone="gis"] .cover { background: #10202e }
@@ -258,6 +279,14 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   transition: opacity .3s var(--ease), transform .3s var(--ease);
 }
 .agent.talking .bubble { opacity: 1; transform: none }
+.setup-layer { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden }
+.setup-sel { position: absolute; left: 0; top: 0; border: 1.5px solid var(--brand); opacity: 0; visibility: hidden }
+.setup-chip { position: absolute; left: 0; top: 0; padding: 4px 8px; border-radius: 6px; background: var(--c, var(--brand)); color: #fff; font: 600 12px/1.2 var(--sans); white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.15); opacity: 0; visibility: hidden }
+.setup-gap { position: absolute; left: 0; top: 0; height: 1px; background: #f24e7a; opacity: 0; visibility: hidden }
+.setup-gap::before, .setup-gap::after { content: ''; position: absolute; top: -5px; width: 1px; height: 11px; background: #f24e7a }
+.setup-gap::before { left: 0 } .setup-gap::after { right: 0 }
+.setup-gap b { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); padding: 2px 5px; border-radius: 4px; background: #f24e7a; color: #fff; font: 600 11px/1.2 var(--sans) }
+.draw { position: relative }
 
 .presence {
   position: fixed; top: 20px; right: 72px; z-index: 30; display: flex; align-items: center; height: 40px; padding: 0 6px 0 10px;
@@ -334,22 +363,89 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 .tool kbd { background: transparent; color: rgba(255,255,255,.6); padding: 0 }
 .tool.on { background: var(--brand); color: #fff } .tool.on kbd { color: rgba(255,255,255,.85) }
 
-/* ---------- comments ---------- */
-body.commenting .frame-scroll, body.commenting .frame-scroll * { cursor: crosshair !important }
-.pin { position: absolute; z-index: 6; transform: translate(-4px, -100%) }
-.pin .dot {
-  width: 30px; height: 30px; border-radius: 15px 15px 15px 3px; background: var(--brand); color: #fff; display: grid; place-items: center;
-  font: 700 12px/1 var(--sans); box-shadow: 0 4px 12px rgba(80,107,255,.4); cursor: pointer; transform-origin: 0 100%;
-  animation: pop .4s var(--ease);
+/* ---------- comments (Figma style: bubble cursor, pin + dark composer) ---------- */
+body.commenting .frame-scroll, body.commenting .frame-scroll * {
+  cursor: image-set(url("/comment-cursor.svg") 1x, url("/comment-cursor@2x.svg") 2x) 2 22, crosshair !important
 }
-.pin .note {
-  position: absolute; left: 38px; bottom: 0; width: 240px; background: var(--page); color: var(--fg); border-radius: 12px; padding: 10px 12px;
-  box-shadow: 0 0 0 1px var(--line), var(--shadow-md); font-size: 14px; display: none
+body.commenting .cmt, body.commenting .cmt * { cursor: auto !important }
+body.commenting .cmt button, body.commenting .cmt button * { cursor: pointer !important }
+.cmt { position: absolute; z-index: 30; font: 400 14px/1.4 var(--geist) }
+.cmt-pin {
+  position: absolute; left: 0; top: 0; transform: translateY(-100%); width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 50% 50% 50% 0; background: #e2489a; color: #fff; font: 600 12px/1 var(--geist);
+  box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(0,0,0,.18); transform-origin: 0 100%; animation: pop .35s var(--ease)
 }
-.pin.open .note, .pin:hover .note { display: block }
-.pin textarea { width: 100%; border: 0; outline: 0; resize: none; font: inherit; color: inherit; background: transparent; min-height: 44px }
-.pin .note small { display: block; color: var(--fg-3); font-size: 12px; margin-top: 4px }
-@keyframes pop { from { transform: scale(0) } }
+.cmt-box, .cmt-card {
+  position: absolute; left: 40px; top: -28px; width: 300px; border-radius: 16px; background: #2a2a2a; color: #fff;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 16px 36px -12px rgba(0,0,0,.45); transform-origin: 0 0; animation: cmt-in .28s var(--ease)
+}
+.cmt.flip .cmt-box, .cmt.flip .cmt-card { left: auto; right: 12px }
+.cmt-box { border: 1.5px solid transparent; transition: border-color .2s }
+.cmt-box:focus-within { border-color: var(--brand) }
+.cmt-box textarea {
+  display: block; width: 100%; padding: 12px 14px 10px; border: 0; outline: 0; resize: none; background: transparent;
+  color: #fff; font: inherit; line-height: 1.45; max-height: 160px; overflow: hidden
+}
+.cmt { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.22) transparent }
+.cmt-box textarea::placeholder, .cmt-id input::placeholder { color: rgba(255,255,255,.45) }
+.cmt-bar { display: flex; align-items: center; gap: 2px; padding: 6px 6px 6px 8px; border-top: 1px solid rgba(255,255,255,.08) }
+.cmt-sp { flex: 1 }
+.cmt-ic { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: rgba(255,255,255,.75); transition: background-color .15s, color .15s }
+.cmt-ic:hover { background: rgba(255,255,255,.08); color: #fff }
+.cmt-ic::after {
+  content: attr(data-tip); position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px;
+  background: #161616; color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s
+}
+.cmt-ic:hover::after { opacity: 1 }
+.cmt-who { display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 9px; color: #fff; font: inherit; font-size: 13px; transition: background-color .15s }
+.cmt-who:hover, .cmt-who.on { background: rgba(255,255,255,.08) }
+.cmt-who i { width: 7px; height: 7px; border-radius: 50%; background: #e2489a }
+.cmt-who span { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cmt-send { width: 30px; height: 30px; margin-left: 4px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.22); color: #fff; transition: background-color .2s, transform .2s }
+.cmt-send.ready { background: var(--brand) }
+.cmt-send.ready:hover { transform: scale(1.06) }
+.cmt-id { display: grid; gap: 8px; padding: 0 8px 8px }
+.cmt-id[hidden] { display: none }
+.cmt-id input { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; border: 1.5px solid transparent; outline: 0; background: #3a3a3a; color: #fff; font: inherit }
+.cmt-id input:focus { border-color: var(--brand) }
+.cmt-pop { position: absolute; left: 0; z-index: 2; background: #2a2a2a; border-radius: 14px; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 16px 36px -12px rgba(0,0,0,.5); animation: cmt-in .2s var(--ease) }
+.cmt-pop[hidden] { display: none }
+.cmt-emoji { bottom: calc(100% + 8px); width: 300px; max-height: 250px; overflow: auto; padding: 10px 10px 6px }
+.cmt-emoji h6 { margin: 4px 2px 6px; font: 500 12px/1 var(--geist); color: rgba(255,255,255,.55) }
+.cmt-emoji div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; margin-bottom: 8px }
+.cmt-emoji button { height: 32px; border-radius: 8px; font-size: 19px; line-height: 1 }
+.cmt-emoji button:hover { background: rgba(255,255,255,.1) }
+.cmt-mention { top: calc(100% + 8px); width: 260px; max-height: 248px; overflow: auto; overscroll-behavior: contain; padding: 6px }
+.cmt-mention button { display: grid; grid-template-columns: 24px auto 1fr; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 9px; color: #fff; font: inherit; text-align: left }
+.cmt-mention button[hidden] { display: none }
+.cmt-mention button:hover, .cmt-mention button.active { background: rgba(255,255,255,.08) }
+.cmt-mention b { font-weight: 500 }
+.cmt-mention small { color: rgba(255,255,255,.45); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.cmt-face { width: 24px; height: 24px; display: grid; place-items: center }
+.cmt-face img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover }
+.cmt-at { color: #8fa2ff; font-weight: 500 }
+/* posted comments: pin, card on hover */
+.cmt-card { padding: 12px 14px; display: none; cursor: default }
+.cmt-card::before { content: ''; position: absolute; right: 100%; top: 0; width: 16px; height: 40px } /* bridge the gap from pin to card */
+.cmt.mine .cmt-card, .cmt.mine .cmt-pin { cursor: pointer !important }
+.cmt-card small { display: block; margin-top: 6px; font-size: 12px; color: rgba(255,255,255,.45) }
+.cmt-resolve { position: relative; display: grid; place-items: center; width: 24px; height: 24px; margin: -3px -4px 0 auto; border-radius: 6px; color: rgba(255,255,255,.7); cursor: pointer !important }
+.cmt-resolve:hover { background: rgba(255,255,255,.1); color: #2eb67d }
+.cmt-resolve::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border-radius: 6px; background: #161616; color: #fff; font-size: 12px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s }
+.cmt-resolve:hover::after { opacity: 1 }
+.cmt-head { align-items: center }
+.cmt-head span { margin-left: 8px }
+.cmt.resolving { opacity: 0; transform: scale(.9); transition: opacity .3s, transform .3s }
+body.commenting.cmt-nocursor .frame-scroll, body.commenting.cmt-nocursor .frame-scroll * { cursor: none !important }
+body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor: auto !important }
+.cmt-emoji { overscroll-behavior: contain }
+.cmt:not(.is-draft):hover .cmt-card { display: block }
+.cmt:not(.is-draft) .cmt-pin { cursor: pointer }
+.cmt-head { display: flex; gap: 0; margin-bottom: 4px; font-size: 13px }
+.cmt-head span { color: rgba(255,255,255,.5) }
+.cmt-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
+@keyframes pop { from { transform: translateY(-100%) scale(0) } }
+@keyframes cmt-in { from { opacity: 0; transform: scale(.96) translateY(-4px) } }
 
 @media (max-width: 760px) {
   .about-intro { margin-left: 0 } .row { grid-template-columns: 1fr; gap: 16px; margin-top: 80px }

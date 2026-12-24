@@ -20,6 +20,7 @@ import { initDrawings } from './drawings.js'
 import { initDeal } from './deal.js'
 import { initCases } from './cases.js'
 import { initVariables } from './variables.js'
+import { initSetup } from './setup.js'
 
 const $ = (s, el = document) => el.querySelector(s)
 const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -127,6 +128,7 @@ async function navigate(target, push = true) {
   if (page === 'home' && deal.state === 'works') deal.undeal({ instant: true })
   return moveTo(page)
 }
+const setup = initSetup()
 function moveTo(page) {
   const to = PAGES.indexOf(page)
   if (to < 0 || to === current) return Promise.resolve()
@@ -144,7 +146,8 @@ function moveTo(page) {
     .add(() => labels.forEach((l, k) => l.classList.toggle('on', k === to)))
     .to(cam, { cx: centerOf(to).cx, duration: 0.75, ease: 'power2.inOut' }, '-=0.05')
     .to(selection, { left: fx(to), duration: 0.75, ease: 'power2.inOut', onUpdate: null }, '<')
-    .to(cam, { s: 1, duration: 0.8, ease: 'power3.inOut' }, '+=0.08')
+    .add(() => setup.play(page, frames[to]), '+=0.08') // the setup crew lands with the camera
+    .to(cam, { s: 1, duration: 0.8, ease: 'power3.inOut' }, '<')
   return finished
 }
 
