@@ -508,8 +508,34 @@ export function initAgents({ frame, lenis }) {
   scroller.addEventListener('wheel', () => following && !flying && follow(null), { passive: true })
   addEventListener('keydown', (e) => e.key === 'Escape' && following && follow(null))
 
+  // ---------- every visit: 5s in, Dori tries a new About title, waits for approval, then reverts ----------
+  let draftNo = 13, doriTimer = null
+  async function doriDraft() {
+    const a = items.find((x) => x.name === 'Dori'), h = frame.querySelector('.about-intro h2')
+    if (!visible || !a || !h || a.summoned || following) return
+    if (taskBusy) { doriTimer = gsap.delayedCall(1.5, doriDraft); return } // someone's mid-job: try again shortly
+    taskBusy = true; a.working = true
+    a.tween?.kill(); a.timer?.kill()
+    const was = h.textContent
+    draftNo++
+    say(a, 'Trying a sharper title')
+    const sel = await pick(a, h, textRect(h), [1.0, 0.75], 2)
+    const follow = () => { const r = textRect(h); sel.update(r); a.x = r.x + r.w + 2; a.y = r.y + r.h * 0.75 }
+    titleIdx = (titleIdx + 1) % TITLES.length
+    await editText(h, TITLES[titleIdx], a.c, { isLive: live, onResize: follow })
+    if (live()) { say(a, `Draft ${draftNo}. Waiting for her approval`); await wait(2.4) }
+    if (live()) { say(a, 'Never mind, I’m reverting'); await wait(0.9) }
+    if (live()) await editText(h, was, a.c, { isLive: () => true, onResize: follow })
+    h.textContent = was // whatever happened, the real title stays
+    await wait(0.4); sel.remove(); hush(a)
+    a.working = false; taskBusy = false; lastTask = performance.now()
+    if (visible) a.timer = gsap.delayedCall(1.5, () => next(a))
+  }
+
   function setVisible(v) {
     visible = v
+    doriTimer?.kill()
+    if (v && !reducedMotion) doriTimer = gsap.delayedCall(5, doriDraft)
     presence.hidden = !v
     if (!v) { tip.hidden = true; openMenu(false) }
     gsap.to(layer, { autoAlpha: v ? 1 : 0, duration: 0.4 })

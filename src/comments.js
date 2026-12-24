@@ -43,7 +43,7 @@ const ICON = {
   send: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>',
 }
 
-export function initComments({ frames, getPage }) {
+export function initComments({ frames, getPage, onExit }) {
   let active = false
   let list = []
   try { list = JSON.parse(localStorage.getItem(KEY) || '[]') } catch { list = [] }
@@ -57,7 +57,7 @@ export function initComments({ frames, getPage }) {
   function followKeyboard(sheet) {
     const vv = window.visualViewport
     if (!vv) return
-    const fit = () => sheet.style.setProperty('--kb', Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px')
+    const fit = () => { sheet.style.top = (vv.offsetTop + vv.height) + 'px' } // bottom of what you can actually see
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit()
     stopKeyboard = () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); stopKeyboard = null }
   }
@@ -114,7 +114,12 @@ export function initComments({ frames, getPage }) {
   function closeDraft() {
     if (!draft) return
     const editing = draft._editing
-    draft._sheet?.remove(); stopKeyboard?.()
+    if (draft._sheet) {
+      document.activeElement?.blur?.()
+      draft._sheet.remove(); stopKeyboard?.()
+      // iOS nudges the page up when the keyboard opens; put it back
+      requestAnimationFrame(() => window.scrollTo(0, 0)); setTimeout(() => window.scrollTo(0, 0), 350)
+    }
     draft.remove(); draft = null
     if (editing) renderPosted(editing) // cancelled an edit: put the original back
   }
@@ -214,6 +219,7 @@ export function initComments({ frames, getPage }) {
       else { c = { id: uid(), author: me, page, x, y, ts: Date.now(), ...fields }; list.push(c) }
       persist()
       closeDraft(); renderPosted(c)
+      if (isPhone()) onExit?.()
     }
 
     box.addEventListener('click', (e) => {
@@ -250,7 +256,8 @@ export function initComments({ frames, getPage }) {
       p.setAttribute('data-lenis-prevent', '')
       p.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true })
     })
-    requestAnimationFrame(() => { ta.focus(); ta.selectionStart = ta.selectionEnd = ta.value.length })
+    // focus right away (still inside the tap), so phones open the keyboard; don't let the browser scroll the page
+    ta.focus({ preventScroll: true }); ta.selectionStart = ta.selectionEnd = ta.value.length
   }
 
   // click anywhere on the current page while commenting
@@ -276,8 +283,16 @@ export function initComments({ frames, getPage }) {
   // a click outside an empty composer dismisses it
   document.addEventListener('pointerdown', (e) => {
     if (!draft || e.target.closest('.cmt')) return
-    if (draft._editing || (!draftText().trim() && !active)) closeDraft()
+    const viaToolbar = e.target.closest('.toolbar, .presence, .theme')
+    closeDraft()
+    if (!viaToolbar) swallowNextClick()
+    if (isPhone()) onExit?.() // on a phone, closing the box also leaves comment mode
   })
+  function swallowNextClick() {
+    const stop = (e) => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation() }
+    addEventListener('click', stop, { capture: true, once: true })
+    setTimeout(() => removeEventListener('click', stop, { capture: true }), 500)
+  }
 
   return {
     setActive(v) { active = v; document.body.classList.toggle('commenting', v); if (!v && draft && !draftText().trim()) closeDraft() },

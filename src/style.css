@@ -463,7 +463,7 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .cmt-card p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere }
 @keyframes pop { from { transform: translateY(-100%) scale(0) } }
 /* phones: the composer is a bottom sheet docked on the keyboard; the pin stays where you tapped */
-.cmt-sheet { position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); top: auto; z-index: 90; font: 400 15px/1.4 var(--geist) }
+.cmt-sheet { position: fixed; left: 0; right: 0; top: 100%; bottom: auto; transform: translateY(-100%); z-index: 90; font: 400 15px/1.4 var(--geist) }
 .cmt-sheet .cmt-box {
   position: relative; left: auto; top: auto; width: auto; border: 0; border-radius: 22px 22px 0 0;
   padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 32px -12px rgba(0,0,0,.4);

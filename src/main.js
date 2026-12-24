@@ -263,7 +263,7 @@ initVariables({
 })
 
 // ---------- tools: V select, C comment ----------
-const comments = initComments({ frames, getPage: () => PAGES[current] })
+const comments = initComments({ frames, getPage: () => PAGES[current], onExit: () => setTool('select') })
 function setTool(t) {
   $$('.tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === t))
   comments.setActive(t === 'comment')
