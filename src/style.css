@@ -370,6 +370,10 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
   background: #0a0a0a; color: #fff; box-shadow: 0 10px 30px -8px rgba(0,0,0,.45);
 }
 .pages { position: relative; display: flex }
+/* dark mode: the bar sits on a near-black page, so it gets a lifted grey surface and a hairline edge to read as a floating control */
+[data-theme="dark"] .toolbar { background: var(--chrome); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 32px -10px rgba(0,0,0,.7) }
+[data-theme="dark"] .theme, [data-theme="dark"] .presence { box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 10px 28px -10px rgba(0,0,0,.6) }
+[data-theme="dark"] .theme:hover { background: var(--chrome-hover) }
 .pages a { position: relative; z-index: 1; font: 500 12px/12px var(--geist); padding: 11px 12px; border-radius: 10px; color: rgba(255,255,255,.85); transition: color .3s, background-color .2s }
 .pages a:not(.on):hover { background: rgba(255,255,255,.07) }
 .pages a.on { color: #0a0a0a }
@@ -989,7 +993,15 @@ html.vp-borrowed .agents .agent[data-agent="Bifur"] { opacity: 0 !important }
 }
 .vp-main .vp-x { border-radius: 4px }
 .vp-main .vp-x.is-hover, .theme.is-hover { background: #3a3f5c }
-@media (max-width: 620px) { .var-panel { grid-template-columns: 1fr } .vp-side { display: none } }
+@media (max-width: 620px) {
+  /* phones: a compact panel like the reference, just the Light and Dark columns */
+  .var-panel { grid-template-columns: 1fr; width: 224px; top: 66px; right: 16px; font-size: 12px }
+  .vp-side { display: none }
+  .vp-main header { height: 40px; gap: 16px; padding: 0 12px }
+  .vp-row { grid-template-columns: 1fr 1fr; height: 30px; padding: 0 10px; column-gap: 8px }
+  .vp-row > span:first-child { display: none }
+  .vp-th { height: 36px }
+}
 
 /* Now card: Tel Aviv souvenirs pop up from behind the top-right edge on hover (the card itself stays still) */
 .now-wrap { position: relative }
