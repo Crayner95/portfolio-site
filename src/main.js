@@ -383,13 +383,15 @@ initChaos({ goHome: () => navigate('home') })
 // ---------- weather on the Now card (Open-Meteo, no key needed) ----------
 const CITY = { lat: 32.08, lon: 34.78 } // Tel Aviv
 if (CITY) {
-  const icons = (c) => (c === 0 ? '☀️' : c < 3 ? '🌤️' : c < 50 ? '☁️' : c < 70 ? '🌧️' : c < 80 ? '🌨️' : c < 95 ? '🌦️' : '⛈️')
-  const labels = (c) => (c === 0 ? 'Sunny' : c < 3 ? 'Partly cloudy' : c < 50 ? 'Cloudy' : c < 70 ? 'Rain' : c < 80 ? 'Snow' : c < 95 ? 'Showers' : 'Storm')
-  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=temperature_2m,weather_code`)
+  // clear and partly cloudy skies read differently after dark (no "Sunny" at 11pm)
+  const icons = (c, day) => (c === 0 ? (day ? '☀️' : '🌙') : c < 3 ? (day ? '🌤️' : '☁️') : c < 50 ? '☁️' : c < 70 ? '🌧️' : c < 80 ? '🌨️' : c < 95 ? '🌦️' : '⛈️')
+  const labels = (c, day) => (c === 0 ? (day ? 'Sunny' : 'Clear') : c < 3 ? 'Partly cloudy' : c < 50 ? 'Cloudy' : c < 70 ? 'Rain' : c < 80 ? 'Snow' : c < 95 ? 'Showers' : 'Storm')
+  fetch(`https://api.open-meteo.com/v1/forecast?latitude=${CITY.lat}&longitude=${CITY.lon}&current=temperature_2m,weather_code,is_day`)
     .then((r) => r.json())
     .then(({ current: c }) => {
       const w = $('.weather')
-      w.textContent = `${icons(c.weather_code)} ${Math.round(c.temperature_2m)}° · ${labels(c.weather_code)}`
+      const day = c.is_day !== 0
+      w.textContent = `${icons(c.weather_code, day)} ${Math.round(c.temperature_2m)}° · ${labels(c.weather_code, day)}`
       w.hidden = false
     })
     .catch(() => {})
