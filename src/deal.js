@@ -183,7 +183,7 @@ export function initDeal({ frame, lenis, onState, onDealt, onDone }) {
 
   // ---------- input: a deliberate scroll, not a nudge ----------
   let acc = 0, accT = 0
-  const THRESHOLD = 60
+  const THRESHOLD = 150 // a real scroll, not a brush of the trackpad
   scroller.addEventListener('wheel', (e) => {
     if (document.body.classList.contains('zoomed-out')) return
     const now = performance.now()
@@ -200,14 +200,23 @@ export function initDeal({ frame, lenis, onState, onDealt, onDone }) {
     } else if (e.deltaY > 0) acc = 0
   }, { passive: false })
 
-  let touchY = null
-  scroller.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY }, { passive: true })
+  // touch: only a long, clearly vertical swipe that didn't start on an icon (or a comment) moves on to Work
+  let touchY = null, touchX = null
+  const SWIPE = 130
+  scroller.addEventListener('touchstart', (e) => {
+    const ignore = e.target.closest('.obj-drag, .cmt, textarea, input, button, a')
+    touchY = ignore || e.touches.length > 1 ? null : e.touches[0].clientY
+    touchX = e.touches[0].clientX
+  }, { passive: true })
   scroller.addEventListener('touchmove', (e) => {
+    if (state === 'hero' && !e.target.closest('.cmt')) e.preventDefault() // the hero never scrolls by itself
     if (touchY == null || running) return
-    const dy = touchY - e.touches[0].clientY
-    if (state === 'hero') { e.preventDefault(); if (dy > 50) { touchY = null; deal() } }
-    else if (scroller.scrollTop <= 1 && dy < -70) { touchY = null; undeal() }
+    const dy = touchY - e.touches[0].clientY, dx = Math.abs(touchX - e.touches[0].clientX)
+    if (dx > Math.abs(dy) * 0.6) return // sideways: not a scroll
+    if (state === 'hero') { if (dy > SWIPE) { touchY = null; deal() } }
+    else if (scroller.scrollTop <= 1 && dy < -SWIPE) { touchY = null; undeal() }
   }, { passive: false })
+  scroller.addEventListener('touchend', () => { touchY = null }, { passive: true })
 
   addEventListener('keydown', (e) => {
     if (!frame.classList.contains('is-active') || running || e.metaKey || e.ctrlKey || e.altKey) return

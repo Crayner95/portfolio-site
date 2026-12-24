@@ -425,7 +425,8 @@ export function initAgents({ frame, lenis }) {
 
   function next(a, quick = false) {
     if (!visible || a.summoned || (!a.roamer && following !== a)) return
-    if (!quick && !following && !taskBusy && TASKS[a.name] && performance.now() - lastTask > 6500 && Math.random() < 0.45) {
+    // on phones their little jobs open panels that cover the whole screen, so there they just hang around
+    if (!quick && !following && !taskBusy && TASKS[a.name] && scroller.clientWidth >= 760 && performance.now() - lastTask > 6500 && Math.random() < 0.45) {
       taskBusy = true
       a.working = true
       TASKS[a.name](a).then((ran) => {

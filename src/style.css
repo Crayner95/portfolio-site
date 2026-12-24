@@ -290,7 +290,7 @@ kbd { font: 500 11px/1 var(--mono); padding: 3px 5px; border-radius: 4px; backgr
 /* phones: agents show just their avatar, not the full name tag */
 @media (max-width: 760px) {
   .agent .label { font-size: 0; gap: 0; padding: 3px }
-  .agent .bubble { top: 30px; max-width: 200px }
+  .agent .bubble { top: 44px; max-width: 200px } /* the avatar sits above the message, never under it */
 }
 .team-card[data-agent] { cursor: pointer; position: relative }
 .sparkle { position: fixed; z-index: 80; pointer-events: none; display: block }
@@ -539,7 +539,7 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
   .offclock u { text-decoration: none; display: inline-block; vertical-align: middle; line-height: 0 }
   .offclock .oc-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap } /* still read out by screen readers */
   .offclock u img, .offclock u.below img {
-    position: static; display: block; width: 48px; height: 48px; padding: 5px; margin: -6px 2px 0; border-radius: 50%; object-fit: contain;
+    position: static; display: block; width: 45px; height: 45px; padding: 5px; margin: -6px 2px 0; border-radius: 50%; object-fit: contain;
     background: var(--chip); box-shadow: 0 0 0 1px var(--line); opacity: 1; transform: none; translate: none
   }
 }
