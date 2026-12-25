@@ -386,7 +386,8 @@ export function initComments({ getPage, onExit }) {
     if (!inner) return
     const [fx, fy] = (q.get('at') || '').split(',').map(Number)
     const [x0, y0] = (q.get('xy') || '').split(',').map(Number)
-    const el = resolveAnchor(inner, q.get('pin'))
+    // no saved element (older comments): fall back to the raw spot on the page
+    const el = q.get('pin') ? resolveAnchor(inner, q.get('pin')) : null
     const ri = inner.getBoundingClientRect(), r = el?.getBoundingClientRect()
     const ok = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5)
     const x = r?.width ? r.left - ri.left + r.width * ok(fx) : x0 || 0
