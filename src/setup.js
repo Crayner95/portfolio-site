@@ -122,9 +122,19 @@ export function initSetup() {
     const chip = document.createElement('div'); chip.className = 'setup-chip'; layer.appendChild(chip)
     const gapMark = document.createElement('div'); gapMark.className = 'setup-gap'; gapMark.innerHTML = '<b></b>'; layer.appendChild(gapMark)
     const fitSel = () => { const r = cards[0].getBoundingClientRect(); gsap.set(sel, { x: r.left, y: r.top, width: r.width, height: r.height, borderRadius: v.r }) }
+    // side by side on desktop; on phones the cards stack, so the gap (and the marker) runs between rows
+    const stacked = () => cards.length > 1 && cards[1].getBoundingClientRect().top >= cards[0].getBoundingClientRect().bottom - 1
+    const gapSpot = () => {
+      const a = cards[0].getBoundingClientRect()
+      return stacked() ? [a.left + a.width * 0.5, a.bottom + 2] : [a.right + 2, a.top + a.height * 0.42]
+    }
     const fitGap = () => {
       const a = cards[0].getBoundingClientRect(), b = (cards[1] || cards[0]).getBoundingClientRect()
-      gsap.set(gapMark, { x: a.right, y: a.top + a.height * 0.42, width: Math.max(0, b.left - a.right) })
+      const v2 = stacked()
+      gapMark.classList.toggle('v', v2)
+      gsap.set(gapMark, v2
+        ? { x: a.left + a.width * 0.5, y: a.bottom, width: 1, height: Math.max(0, b.top - a.bottom) }
+        : { x: a.right, y: a.top + a.height * 0.42, width: Math.max(0, b.left - a.right), height: 1 })
       gapMark.querySelector('b').textContent = Math.round(v.g)
     }
 
@@ -146,11 +156,11 @@ export function initSetup() {
     const k = agent('Kili', [W() + 40, H() * 0.75])
     k.say('Giving the cards more room')
     k.tl.to({}, { duration: 0.5 })
-      .add(k.to(() => { const a = cards[0].getBoundingClientRect(); return [a.right + 2, a.top + a.height * 0.42] }, 0.6))
+      .add(k.to(gapSpot, 0.6))
       .add(() => { clickPulse(k.el); fitGap(); gsap.set(gapMark, { autoAlpha: 1 }) })
       .to(v, {
         g: 24, duration: 0.8, ease: 'power2.inOut',
-        onUpdate: () => { paint(); fitGap(); fitSel(); const a = cards[0].getBoundingClientRect(); k.p.x = a.right + 2; k.draw() },
+        onUpdate: () => { paint(); fitGap(); fitSel(); [k.p.x, k.p.y] = gapSpot(); k.draw() },
       })
       .to(gapMark, { autoAlpha: 0, duration: 0.3, delay: 0.4 })
       .add(reset) // hand control back to the stylesheet (same values)

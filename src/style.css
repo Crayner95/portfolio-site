@@ -1085,3 +1085,7 @@ html[data-theme="dark"] .draw-paper { background: #f4f2ec }
 @keyframes cmt-ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.9); opacity: 0 } }
 /* no keyboard on phones, so no "Press C" hint */
 @media (max-width: 760px), (hover: none) and (pointer: coarse) { .hint { display: none } }
+/* phones: cards stack, so the spacing marker runs vertically between them */
+.setup-gap.v::before, .setup-gap.v::after { top: auto; left: -5px; width: 11px; height: 1px }
+.setup-gap.v::before { top: 0 } .setup-gap.v::after { bottom: 0 }
+.setup-gap.v b { left: 10px; top: 50%; transform: translateY(-50%) }
