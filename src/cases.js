@@ -17,18 +17,32 @@ export const CASES = [
       ] },
       'The problem': { p: [
         'B2B companies pay for website traffic they never get to talk to.',
-        'Most visitors leave without filling out a form, and the few who do often wait days for a reply. By then the interest is gone, so marketers buy more traffic to make up for it, and reps spend their days chasing leads that have already gone cold.',
-        'The hard part: one product serves two very different people. Marketers need to see what’s working, and reps need to act in seconds. The design had to work for both without slowing either down.',
+        '## Forms send visitors away',
+        'Most visitors leave rather than fill out a form, and the few who do often wait days for a reply. By then the interest is gone, so marketers buy more traffic to make up for it.',
+        '## Nobody can tell what’s working',
+        'Every lead goes to sales whether it’s ready or not, so reps chase leads that have already gone cold. And with leads spread across tools, marketers can’t prove which spend brought in revenue.',
+      ], facts: [
+        ['3 in 4', 'visitors drop off when they’re asked to fill in a form'],
+        ['27%', 'of leads are qualified, yet 61% of marketers send every lead to sales'],
+        ['53%', 'of marketers say proving ROI is their #1 challenge'],
+      ], outro: [
+        'Our interviews heard the same thing from the rep’s side: too many tools, and too much time, between a lead and a meeting.',
       ], quote: { text: 'Booking a meeting with a lead usually takes time, and 3 different platforms used at once.', who: 'A sales rep', sub: 'Customer interview', av: '/me/quote-rep.svg' } },
+      'The insight': { after: 'The problem', p: [
+        'Two people, one product.',
+        'Marketers need to see what’s working: where leads come from, what happens to them, and what they’re worth. Reps need to act in seconds, before the interest is gone.',
+        'Most tools pick one side. A dashboard built for marketers slows reps down, and a fast inbox for reps leaves marketers guessing. So every decision had to pass one test: does it give marketers visibility without adding a step for reps?',
+      ] },
       'What I did': { h: 'Approach', shot: null, film: { src: '/work/knock-film.mp4', poster: '/work/knock-film-poster.jpg', w: 2200, h: 1042, label: 'Knock film: building a segment, routing, outreach and the lead view' }, p: [
-        'We built one place to set everything up, so the form could go.',
-        'Instead of juggling multiple platforms, teams set up the whole journey in Knock: who their customers are, the meeting links each rep shares, the rules that route a lead to the right person, and the outreach that follows up automatically.',
-        'Then they embed it on their website. The form disappears, and visitors with high intent can reach out on the platform they already use, whether that’s Slack, LinkedIn or WhatsApp, on their own terms.',
+        'One place to set it all up, and see where traction comes from.',
+        '<strong>One place for the whole journey.</strong> Instead of juggling platforms, teams set it all up in Knock: who their customers are, the meeting links each rep shares, the rules that route a lead to the right person, and the outreach that follows up automatically.',
+        '<strong>Meet leads where they already are.</strong> Teams embed Knock on their website. The form disappears, and high-intent visitors reach out on Slack, LinkedIn or WhatsApp, on their own terms.',
+        '<strong>Nothing happens out of sight.</strong> Every lead that comes in, the data we add to it, and what syncs back to the CRM is visible, so marketers can finally see what’s working.',
+        '<strong>AI that qualifies leads, tested first.</strong> Teams can hand a prospect off to an AI agent that answers their questions and qualifies them before a rep steps in. Before it talks to anyone, teams test it and pick the responses they like, so it sounds the way they want.',
       ] },
       Outcome: { stats: null, p: [
         'We gave control back to the people running the funnel.',
-        'Teams set up whole workflows in one place, then see everything that happens next: every lead that comes in, the data we add to each one, and what gets synced back to their CRM for them. Nothing happens out of sight, so they have the transparency and control they need to grow their pipeline.',
-        'We also made room for AI. Teams can hand a prospect off to an AI agent that answers for them. Before it talks to anyone, they can test it and pick the responses they like, so it sounds the way they want.',
+        'Marketers can trace every lead from the first visit to the CRM, and reps reach out while the interest is still there. When a rep is busy, the AI agent answers first and hands over the conversation.',
       ], pair: [
         { src: '/work/knock-ai-routing.webp', alt: 'Chat routing rule in Knock: route the conversation to a Human Rep, the Discovery Agent (AI) or Disqualify', caption: 'Teams choose who answers: a rep, or the AI agent.' },
         { src: '/work/knock-ai-review.webp', alt: 'Knock conversation: the AI agent answers a pricing question, then a rep takes over', caption: 'The agent answers, then a rep takes over.' },
@@ -72,6 +86,8 @@ const SECTIONS = [
   { h: 'What I learned', p: ['[One honest reflection: what you would do differently next time.]'] },
 ]
 // default sections, plus any extra ones a case adds with `after: '<section>'` (e.g. a Spin-off after Outcome)
+// a body line; "## Title" makes a small sub-heading inside the section
+const para = (t) => (t.startsWith('## ') ? `<h3 class="case-h3">${t.slice(3)}</h3>` : `<p>${t}</p>`)
 const caseSections = (c) => {
   const list = SECTIONS.map((s) => ({ ...s, ...(c.sections?.[s.h] || {}) }))
   for (const [h, v] of Object.entries(c.sections || {})) {
@@ -117,7 +133,9 @@ function caseHTML(c, i) {
       <section class="case-sec">
         <h2><span>${String(k + 1).padStart(2, '0')}</span>${s.h}</h2>
         <div class="case-body">
-          ${s.p.map((t) => `<p>${t}</p>`).join('')}
+          ${s.p.map(para).join('')}
+          ${s.facts ? `<div class="case-facts">${s.facts.map(([n, l]) => `<div><strong>${n}</strong><span>${l}</span></div>`).join('')}</div>` : ''}
+          ${(s.outro || []).map(para).join('')}
           ${s.quote ? `<figure class="case-quote"><blockquote><p>“${s.quote.text}”</p></blockquote><figcaption><img src="${s.quote.av}" alt=""><span><b>${s.quote.who}</b>${s.quote.sub}</span></figcaption></figure>` : ''}
           ${s.device ? device(s.device) : ''}
           ${s.phones ? `<figure class="case-phones"><div class="ph-stage">${s.phones.shots.map(([src, alt]) => `<img src="${src}" alt="${alt}" loading="eager" decoding="async">`).join('')}</div>${s.phones.caption ? `<figcaption>${s.phones.caption}</figcaption>` : ''}</figure>` : ''}
