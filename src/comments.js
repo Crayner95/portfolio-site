@@ -5,19 +5,10 @@ import { ROSTER, pip } from './agents.js'
 
 const KEY = 'portfolio-comments'
 const ME = { name: 'Celine', avatar: '/me/celine.jpg' }
-// Only the owner can resolve comments. Open the site once with ?owner=<your private key> on a browser
-// and that browser is remembered as yours. Only a hash of the key lives in the code.
-// (Comments are still per-browser; when they move to a backend, check ownership on the server too.)
-const OWNER_HASH = 'e3f04085f655b3c42181ee296972037c12a254c45bb51b48f09757ccc1f9055e'
-const OWNER_FLAG = 'portfolio-owner'
 const AUTHOR_KEY = 'portfolio-commenter' // a random id per browser, so people can edit their own comments
 const store = {
   get: (k) => { try { return localStorage.getItem(k) } catch { return null } },
   set: (k, v) => { try { localStorage.setItem(k, v) } catch {} },
-}
-async function sha256(t) {
-  const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t))
-  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join('')
 }
 // who can be @mentioned: Celine, plus the agents
 const PEOPLE = [
@@ -26,6 +17,45 @@ const PEOPLE = [
 ]
 const MENTION_RE = new RegExp(`@(${PEOPLE.map((p) => p.name).join('|')})\\b`, 'g')
 const withMentions = (t) => esc(t).replace(MENTION_RE, '<span class="cmt-at">@$1</span>')
+// Turnstile (Cloudflare's invisible "are you human" check). The site key is public by design;
+// until it's set (VITE_TURNSTILE_SITE_KEY in Vercel), comments just stay in this browser.
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || ''
+let tsReady = null, tsWidget = null, tsWaiting = null
+function loadTurnstile() {
+  if (!SITE_KEY) return Promise.reject(new Error('not set up'))
+  tsReady ||= new Promise((resolve, reject) => {
+    const s = document.createElement('script')
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'
+    s.async = true; s.onload = () => resolve(window.turnstile); s.onerror = reject
+    document.head.appendChild(s)
+  }).then((ts) => {
+    const host = document.createElement('div'); host.className = 'cmt-ts'; document.body.appendChild(host)
+    tsWidget = ts.render(host, {
+      sitekey: SITE_KEY, execution: 'execute', appearance: 'interaction-only',
+      callback: (t) => { tsWaiting?.resolve(t); tsWaiting = null },
+      'error-callback': () => { tsWaiting?.reject(new Error('turnstile')); tsWaiting = null },
+    })
+    return ts
+  })
+  return tsReady
+}
+async function humanToken() {
+  const ts = await loadTurnstile()
+  return new Promise((resolve, reject) => {
+    tsWaiting = { resolve, reject }
+    ts.reset(tsWidget); ts.execute(tsWidget)
+    setTimeout(() => { if (tsWaiting) { tsWaiting = null; reject(new Error('timeout')) } }, 15000)
+  })
+}
+async function sendToCeline(c, hp) {
+  const token = await humanToken()
+  const r = await fetch('/api/comment', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text: c.edited ? `(edited) ${c.text}` : c.text, name: c.name, email: c.email, page: c.page, x: c.x, y: c.y, token, website: hp }),
+  })
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'send failed')
+}
+
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
 
 const EMOJI = {
@@ -61,18 +91,9 @@ export function initComments({ frames, getPage, onExit }) {
     vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); fit()
     stopKeyboard = () => { vv.removeEventListener('resize', fit); vv.removeEventListener('scroll', fit); stopKeyboard = null }
   }
-  let owner = store.get(OWNER_FLAG) === OWNER_HASH
   let me = store.get(AUTHOR_KEY)
   if (!me) { me = uid(); store.set(AUTHOR_KEY, me) }
   list.forEach((c) => { c.id ||= uid(); c.author ||= me }) // older notes were all made in this browser
-  // ?owner=<key> marks this browser as the owner's, then tidies the URL
-  const key = new URLSearchParams(location.search).get('owner')
-  if (key) {
-    sha256(key).then((h) => {
-      if (h === OWNER_HASH) { store.set(OWNER_FLAG, h); owner = true; refresh() }
-      const u = new URL(location.href); u.searchParams.delete('owner'); history.replaceState(history.state, '', u)
-    })
-  }
 
   // ---------- a posted comment: pin + hover card ----------
   function renderPosted(c) {
@@ -88,25 +109,17 @@ export function initComments({ frames, getPage, onExit }) {
     pin.innerHTML = `<span class="cmt-pin">${initial(c.name)}</span>
       <div class="cmt-card">
         <div class="cmt-head"><b>${esc(c.name || 'Anonymous')}</b><span>${new Date(c.ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}${c.edited ? ' · edited' : ''}</span>
-          ${owner ? `<button type="button" class="cmt-resolve" data-act="resolve" data-tip="Resolve" aria-label="Resolve comment"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2"/><path d="M5.3 8.2l1.8 1.8 3.6-3.8"/></svg></button>` : ''}
         </div>
         <p>${withMentions(c.text)}</p>
-        ${mine ? '<small>Click to edit</small>' : ''}
+        <small>${c.sent ? 'Sent to Celine' : 'Only you can see this'}${mine ? ' · click to edit' : ''}</small>
       </div>`
     pin.addEventListener('click', (e) => {
       e.stopPropagation()
-      if (e.target.closest('[data-act=resolve]')) return resolve(c)
       if (mine) { pin.remove(); openDraft(c.page, c.x, c.y, pin.getBoundingClientRect().left, c) }
     })
     host.appendChild(pin)
   }
   const refresh = () => { document.querySelectorAll('.cmt:not(.is-draft)').forEach((n) => n.remove()); list.filter((c) => !c.resolved).forEach(renderPosted) }
-  function resolve(c) {
-    if (!owner) return
-    c.resolved = true; c.resolvedTs = Date.now(); persist()
-    const n = document.querySelector(`.cmt[data-id="${c.id}"]`)
-    if (n) { n.classList.add('resolving'); setTimeout(() => n.remove(), 300) }
-  }
   persist()
   refresh()
 
@@ -148,7 +161,10 @@ export function initComments({ frames, getPage, onExit }) {
         <div class="cmt-id" hidden>
           <input type="text" name="name" placeholder="Your name" autocomplete="name">
           <input type="email" name="email" placeholder="E-mail, if you’d like a reply" autocomplete="email">
+          <small class="cmt-note">Only used to reply to you.</small>
         </div>
+        <input class="cmt-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="cmt-err" role="alert" hidden></p>
         <div class="cmt-pop cmt-emoji" hidden>${Object.entries(EMOJI).map(([t, list]) => `<h6>${t}</h6><div>${list.map((e) => `<button type="button" data-emoji="${e}">${e}</button>`).join('')}</div>`).join('')}</div>
         <div class="cmt-pop cmt-mention" hidden>${PEOPLE.map((p) => `<button type="button" data-mention="${p.name}"><span class="cmt-face">${p.face}</span><b>${p.name}</b><small>${p.sub}</small></button>`).join('')}</div>
       </div>`
@@ -210,13 +226,28 @@ export function initComments({ frames, getPage, onExit }) {
       send.setAttribute('aria-label', 'Save comment')
       requestAnimationFrame(sync)
     }
-    const post = () => {
+    const err = box.querySelector('.cmt-err'), hp = box.querySelector('.cmt-hp')
+    if (SITE_KEY) loadTurnstile().catch(() => {}) // warm up the check while they type
+    let sending = false
+    const post = async () => {
       const text = ta.value.trim()
       if (!text) return ta.focus()
+      if (sending) return
       const fields = { text, name: nameIn.value.trim(), email: mailIn.value.trim() }
+      const draftC = editing ? { ...editing, ...fields, edited: Date.now() } : { id: uid(), author: me, page, x, y, ts: Date.now(), ...fields }
+      let sent = false
+      if (SITE_KEY) {
+        sending = true; send.classList.add('busy'); err.hidden = true
+        try { await sendToCeline(draftC, hp.value); sent = true }
+        catch (e2) {
+          sending = false; send.classList.remove('busy')
+          err.textContent = 'Couldn’t send — please try again.'; err.hidden = false
+          return // keep the box open so nothing is lost
+        }
+      }
       let c
-      if (editing) { c = Object.assign(editing, fields, { edited: Date.now() }); el._editing = null }
-      else { c = { id: uid(), author: me, page, x, y, ts: Date.now(), ...fields }; list.push(c) }
+      if (editing) { c = Object.assign(editing, draftC, { sent: sent || editing.sent }); el._editing = null }
+      else { c = { ...draftC, sent }; list.push(c) }
       persist()
       closeDraft(); renderPosted(c)
       if (isPhone()) onExit?.()

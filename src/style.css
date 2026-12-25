@@ -483,6 +483,15 @@ body.commenting.cmt-nocursor .cmt, body.commenting.cmt-nocursor .cmt * { cursor:
 .cmt-sheet .cmt-ic::after { display: none }
 @keyframes cmt-sheet-in { from { transform: translateY(100%) } }
 @keyframes cmt-in { from { opacity: 0; transform: scale(.96) translateY(-4px) } }
+/* sending: spam check, hidden honeypot, sending + error states */
+.cmt-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0 }
+.cmt-note { color: rgba(255,255,255,.45); font-size: 12px; padding: 0 2px }
+.cmt-err { margin: 0; padding: 0 14px 10px; color: #ff8a80; font-size: 13px }
+.cmt-err[hidden] { display: none }
+.cmt-send.busy { pointer-events: none; color: transparent; position: relative }
+.cmt-send.busy::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; animation: cmt-spin .7s linear infinite }
+@keyframes cmt-spin { to { transform: rotate(360deg) } }
+.cmt-ts { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 95 } /* only shows if Cloudflare needs a click */
 
 @media (max-width: 760px) {
   .about-intro { margin-left: 0 } .row { grid-template-columns: 1fr; gap: 16px; margin-top: 80px }
