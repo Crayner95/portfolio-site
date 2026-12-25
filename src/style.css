@@ -1083,3 +1083,5 @@ html[data-theme="dark"] .draw-paper { background: #f4f2ec }
 .cmt-ghost .cmt-pin::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #e2489a; animation: cmt-ring 1.6s var(--ease) infinite }
 .cmt-ghost .cmt-card { display: block; width: auto; white-space: nowrap; padding: 8px 12px; font-size: 13px; pointer-events: none }
 @keyframes cmt-ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.9); opacity: 0 } }
+/* no keyboard on phones, so no "Press C" hint */
+@media (max-width: 760px), (hover: none) and (pointer: coarse) { .hint { display: none } }
