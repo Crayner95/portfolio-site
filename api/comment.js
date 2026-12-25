@@ -5,9 +5,12 @@
 //   TURNSTILE_SECRET_KEY  Cloudflare Turnstile secret key
 // Comments are private: they're emailed, not stored or shown to other visitors.
 
-const PAGES = new Set(['home', 'work', 'about', 'drawings'])
-const LIMITS = { text: 2000, name: 80, email: 200 }
-const SITE = 'https://celinerayner.com'
+const PATHS = { home: '/', work: '/work', about: '/about', drawings: '/drawings' }
+const NAMES = { home: 'Home page', work: 'Work page', about: 'About page', drawings: 'Drawings page' }
+const LIMITS = { text: 2000, name: 80, email: 200, where: 120 }
+const SITE = 'https://www.celinerayner.com'
+// a site page, or a case study as "case/<slug>"
+const pathOf = (page) => PATHS[page] || (/^case\/[a-z0-9-]{1,40}$/.test(page) ? `/work/${page.slice(5)}` : null)
 
 // best-effort flood guard per server instance (Turnstile is the real gate)
 const hits = new Map()
@@ -42,8 +45,14 @@ export default async function handler(req, res) {
   const text = clean(body.text, LIMITS.text)
   const name = oneLine(body.name, LIMITS.name)
   const email = oneLine(body.email, LIMITS.email)
-  const page = PAGES.has(body.page) ? body.page : 'home'
+  const page = pathOf(String(body.page || '')) ? String(body.page) : 'home'
   const x = Math.round(Number(body.x) || 0), y = Math.round(Number(body.y) || 0)
+  const where = oneLine(body.where, LIMITS.where) || NAMES[page] || 'Home page'
+  // "See where" link: only the pin's position, checked so nothing odd ends up in the URL
+  const a = body.anchor || {}
+  const frac = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.min(1, Math.max(0, Math.round(n * 1000) / 1000)) : 0.5 }
+  const pin = typeof a.p === 'string' && /^(f:[\w.-]{1,60})?\/?[\d.]{0,120}$/.test(a.p) ? a.p : ''
+  const link = `${SITE}${pathOf(page)}?pin=${encodeURIComponent(pin)}&at=${frac(a.fx)},${frac(a.fy)}&xy=${x},${y}`
   if (!text) return res.status(400).json({ error: 'Empty comment' })
   if (email && !isEmail(email)) return res.status(400).json({ error: 'That email doesn’t look right' })
 
@@ -57,14 +66,13 @@ export default async function handler(req, res) {
   }
 
   const who = name || 'Someone'
-  const pageName = page[0].toUpperCase() + page.slice(1)
   const lines = [
     text,
     '',
     '—',
     `From: ${who}${email ? ` <${email}>` : ''}`,
-    `Page: ${pageName} (pin at ${x}, ${y})`,
-    `Link: ${SITE}${page === 'home' ? '/' : `/${page}`}`,
+    `Where: ${where}`,
+    `See where: ${link}`,
     `Sent: ${new Date().toUTCString()}`,
     email ? 'Reply to this email to answer them.' : 'They didn’t leave an email.',
   ]
@@ -77,7 +85,7 @@ export default async function handler(req, res) {
         from: 'Portfolio comments <onboarding@resend.dev>',
         to: [COMMENTS_TO],
         ...(email ? { reply_to: email } : {}),
-        subject: `New comment on ${pageName} — from ${who}`,
+        subject: `New comment on ${where} — from ${who}`,
         text: lines.join('\n'),
       }),
     })

@@ -459,6 +459,7 @@ export function initCases(api) {
 
   return {
     has: (slug) => index(slug) >= 0,
+    current: () => CASES[idx].slug,
     active: () => space === 'cases',
     // from the URL or history: open, switch or zoom in as needed
     open(slug, { push = true } = {}) {

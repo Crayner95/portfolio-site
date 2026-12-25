@@ -1071,3 +1071,8 @@ html[data-theme="dark"] .draw-paper { background: #f4f2ec }
 .draw-box figcaption { display: flex; justify-content: space-between; padding: 14px 4px 0; color: rgba(255,255,255,.7); font-size: 14px }
 .draw-box figcaption b { color: #fff; font-weight: 600 }
 @media (prefers-reduced-motion: reduce) { .draw-paper, .draw-paper svg path, .draw-box-in { transition: none } .draw-paper svg path { stroke-dashoffset: 0 } }
+/* the marker from Celine's "See where" link */
+.cmt-ghost .cmt-pin { background: #e2489a; cursor: pointer }
+.cmt-ghost .cmt-pin::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid #e2489a; animation: cmt-ring 1.6s var(--ease) infinite }
+.cmt-ghost .cmt-card { display: block; width: auto; white-space: nowrap; padding: 8px 12px; font-size: 13px; pointer-events: none }
+@keyframes cmt-ring { from { transform: scale(1); opacity: .9 } to { transform: scale(1.9); opacity: 0 } }

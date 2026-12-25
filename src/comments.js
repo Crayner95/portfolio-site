@@ -51,9 +51,54 @@ async function sendToCeline(c, hp) {
   const token = await humanToken()
   const r = await fetch('/api/comment', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text: c.edited ? `(edited) ${c.text}` : c.text, name: c.name, email: c.email, page: c.page, x: c.x, y: c.y, token, website: hp }),
+    body: JSON.stringify({ text: c.edited ? `(edited) ${c.text}` : c.text, name: c.name, email: c.email, page: c.page, x: c.x, y: c.y, where: c.where, anchor: c.anchor, token, website: hp }),
   })
-  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'send failed')
+  if (!r.ok) {
+    const e = new Error((await r.json().catch(() => ({}))).error || 'send failed')
+    e.status = r.status
+    throw e
+  }
+}
+
+// ---------- where a pin sits ----------
+// Every page (and each case study) is a .frame; its key is the page name, or "case/<slug>".
+const keyOf = (f) => f?.dataset.page || (f?.dataset.case ? `case/${f.dataset.case}` : '')
+const frameFor = (key) => [...document.querySelectorAll('.frame')].find((f) => keyOf(f) === key)
+const PAGE_NAMES = { home: 'Home page', work: 'Work page', about: 'About page', drawings: 'Drawings page' }
+// a readable label for the email: "About page", or "Knock case study › The outcome"
+function whereOf(key, target) {
+  if (!key.startsWith('case/')) return PAGE_NAMES[key] || key
+  const f = frameFor(key)
+  const name = f?.querySelector('.case-chip')?.textContent.trim() || key.slice(5)
+  const h2 = target?.closest('.case-sec')?.querySelector('h2')
+  const part = h2 ? h2.textContent.slice(h2.querySelector('span')?.textContent.length || 0).trim()
+    : target?.closest('.case-next') ? 'Next case study' : 'Intro'
+  return `${name} case study › ${part}`
+}
+// The element under the pin, as a path of child positions from the page's content
+// (from a drawing's file name when inside one, since phones reorder the drawings),
+// plus where on that element the pin sits. It lands in the same spot on any screen size.
+function anchorOf(inner, target, clientX, clientY) {
+  let el = target
+  while (el && el !== inner && (el.closest('.agent, .cmt') || !el.getBoundingClientRect().width)) el = el.parentElement
+  if (!el || !inner.contains(el)) return null
+  const r = el.getBoundingClientRect()
+  const steps = []
+  let n = el, base = ''
+  while (n && n !== inner) {
+    if (n.dataset?.file && /^[\w.-]{1,60}$/.test(n.dataset.file)) { base = `f:${n.dataset.file}`; break }
+    steps.unshift([...n.parentElement.children].indexOf(n))
+    n = n.parentElement
+  }
+  const frac = (v) => Math.round(Math.min(1, Math.max(0, v)) * 1000) / 1000
+  return { p: [base, steps.join('.')].filter(Boolean).join('/'), fx: frac((clientX - r.left) / (r.width || 1)), fy: frac((clientY - r.top) / (r.height || 1)) }
+}
+function resolveAnchor(inner, p) {
+  let n = inner, rest = p || ''
+  const m = rest.match(/^f:([\w.-]+)\/?/)
+  if (m) { n = inner.querySelector(`[data-file="${m[1]}"]`); rest = rest.slice(m[0].length) }
+  for (const i of rest ? rest.split('.') : []) n = n?.children[+i]
+  return n || null
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36)
@@ -73,12 +118,12 @@ const ICON = {
   send: '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg>',
 }
 
-export function initComments({ frames, getPage, onExit }) {
+export function initComments({ getPage, onExit }) {
   let active = false
   let list = []
   try { list = JSON.parse(localStorage.getItem(KEY) || '[]') } catch { list = [] }
   const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(list)) } catch {} }
-  const innerFor = (page) => frames.find((f) => f.dataset.page === page)?.querySelector('.frame-inner')
+  const innerFor = (page) => frameFor(page)?.querySelector('.frame-inner')
   let draft = null // the one open composer
   const isPhone = () => matchMedia('(max-width: 760px), (pointer: coarse) and (hover: none)').matches
   const draftText = () => draft?._sheet?.querySelector('textarea')?.value ?? draft?.querySelector('textarea')?.value ?? ''
@@ -115,7 +160,7 @@ export function initComments({ frames, getPage, onExit }) {
       </div>`
     pin.addEventListener('click', (e) => {
       e.stopPropagation()
-      if (mine) { pin.remove(); openDraft(c.page, c.x, c.y, pin.getBoundingClientRect().left, c) }
+      if (mine) { pin.remove(); openDraft(c.page, c.x, c.y, pin.getBoundingClientRect().left, { editing: c }) }
     })
     host.appendChild(pin)
   }
@@ -137,7 +182,7 @@ export function initComments({ frames, getPage, onExit }) {
     if (editing) renderPosted(editing) // cancelled an edit: put the original back
   }
 
-  function openDraft(page, x, y, viewportX, editing = null) {
+  function openDraft(page, x, y, viewportX, { editing = null, where = '', anchor = null } = {}) {
     closeDraft()
     const host = innerFor(page)
     if (!host) return
@@ -234,14 +279,17 @@ export function initComments({ frames, getPage, onExit }) {
       if (!text) return ta.focus()
       if (sending) return
       const fields = { text, name: nameIn.value.trim(), email: mailIn.value.trim() }
-      const draftC = editing ? { ...editing, ...fields, edited: Date.now() } : { id: uid(), author: me, page, x, y, ts: Date.now(), ...fields }
+      const draftC = editing ? { ...editing, ...fields, edited: Date.now() } : { id: uid(), author: me, page, x, y, where, anchor, ts: Date.now(), ...fields }
       let sent = false
       if (SITE_KEY) {
         sending = true; send.classList.add('busy'); err.hidden = true
         try { await sendToCeline(draftC, hp.value); sent = true }
         catch (e2) {
           sending = false; send.classList.remove('busy')
-          err.textContent = 'Couldn’t send — please try again.'; err.hidden = false
+          // a fixable problem (like a mistyped email) gets its own message; anything else, try again
+          err.textContent = e2.status === 400 || e2.status === 429 ? `${e2.message}.` : 'Couldn’t send — please try again.'
+          err.hidden = false
+          if (/email/i.test(e2.message)) { idBox.hidden = false; box.querySelector('.cmt-who').classList.add('on'); mailIn.focus() }
           return // keep the box open so nothing is lost
         }
       }
@@ -291,16 +339,19 @@ export function initComments({ frames, getPage, onExit }) {
     ta.focus({ preventScroll: true }); ta.selectionStart = ta.selectionEnd = ta.value.length
   }
 
-  // click anywhere on the current page while commenting
-  frames.forEach((f) => {
-    f.querySelector('.frame-scroll').addEventListener('click', (e) => {
-      if (!active || f.dataset.page !== getPage() || e.target.closest('.cmt')) return
-      e.preventDefault(); e.stopPropagation()
-      const r = f.querySelector('.frame-inner').getBoundingClientRect()
-      openDraft(getPage(), e.clientX - r.left, e.clientY - r.top, e.clientX)
-      hideCursorUntilMove(e.clientX, e.clientY)
-    }, true)
-  })
+  // click anywhere on the current page (or case study) while commenting
+  document.addEventListener('click', (e) => {
+    if (!active || e.target.closest('.cmt')) return
+    const f = e.target.closest('.frame-scroll')?.closest('.frame')
+    const page = keyOf(f)
+    if (!page || page !== getPage()) return
+    e.preventDefault(); e.stopPropagation()
+    const inner = f.querySelector('.frame-inner'), r = inner.getBoundingClientRect()
+    openDraft(page, e.clientX - r.left, e.clientY - r.top, e.clientX, {
+      where: whereOf(page, e.target), anchor: anchorOf(inner, e.target, e.clientX, e.clientY),
+    })
+    hideCursorUntilMove(e.clientX, e.clientY)
+  }, true)
   function hideCursorUntilMove(x0, y0) {
     document.body.classList.add('cmt-nocursor')
     const move = (e) => {
@@ -325,7 +376,33 @@ export function initComments({ frames, getPage, onExit }) {
     setTimeout(() => removeEventListener('click', stop, { capture: true }), 500)
   }
 
+  // Celine's "See where" link (?pin=…): show a marker on the spot that was commented on.
+  // Only the position travels in the link, never the comment.
+  function revealFromURL() {
+    const q = new URLSearchParams(location.search)
+    if (!q.has('pin')) return
+    history.replaceState(history.state, '', location.pathname)
+    const page = getPage(), inner = innerFor(page)
+    if (!inner) return
+    const [fx, fy] = (q.get('at') || '').split(',').map(Number)
+    const [x0, y0] = (q.get('xy') || '').split(',').map(Number)
+    const el = resolveAnchor(inner, q.get('pin'))
+    const ri = inner.getBoundingClientRect(), r = el?.getBoundingClientRect()
+    const ok = (v) => (Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.5)
+    const x = r?.width ? r.left - ri.left + r.width * ok(fx) : x0 || 0
+    const y = r?.height ? r.top - ri.top + r.height * ok(fy) : y0 || 0
+    const scroller = inner.parentElement
+    if (page !== 'home') scroller.scrollTop = Math.max(0, y - scroller.clientHeight / 2) // the smooth scroll picks this up
+    const g = document.createElement('div')
+    g.className = 'cmt cmt-ghost' + (ri.left + x > innerWidth - 260 ? ' flip' : '')
+    g.style.left = x + 'px'; g.style.top = y + 'px'
+    g.innerHTML = '<span class="cmt-pin"></span><div class="cmt-card">Comment left here</div>'
+    g.addEventListener('click', (e) => { e.stopPropagation(); g.remove() })
+    inner.appendChild(g)
+  }
+
   return {
+    revealFromURL,
     setActive(v) { active = v; document.body.classList.toggle('commenting', v); if (!v && draft && !draftText().trim()) closeDraft() },
   }
 }

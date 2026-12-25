@@ -263,7 +263,8 @@ initVariables({
 })
 
 // ---------- tools: V select, C comment ----------
-const comments = initComments({ frames, getPage: () => PAGES[current], onExit: () => setTool('select') })
+// the page you're on: a site page, or "case/<slug>" inside a case study (cases is set up further down)
+const comments = initComments({ getPage: () => (cases.active() ? `case/${cases.current()}` : PAGES[current]), onExit: () => setTool('select') })
 function setTool(t) {
   $$('.tool').forEach((b) => b.classList.toggle('on', b.dataset.tool === t))
   comments.setActive(t === 'comment')
@@ -424,10 +425,10 @@ if (bootCase && cases.has(bootCase)) {
   gsap.set('.reveal', { autoAlpha: 1, y: 0 })
   ready().then(() => {
     gsap.set(objs, { autoAlpha: 1, scale: 1 }); floatObjects()
-    cases.boot().then(() => { busy = false })
+    cases.boot().then(() => { busy = false; comments.revealFromURL() })
   })
 } else ready().then(() => {
-  gsap.timeline({ delay: 0.25, onComplete: () => { busy = false } })
+  gsap.timeline({ delay: 0.25, onComplete: () => { busy = false; comments.revealFromURL() } })
     .to('.reveal', { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.06, ease: 'power3.out' })
     .to(cam, { s: 1, duration: 1.4, ease: 'expo.inOut', onUpdate: apply }, 0.35)
     .to(objs, { autoAlpha: 1, scale: 1, duration: 1.1, stagger: 0.08, ease: 'back.out(1.6)', onComplete: floatObjects }, '-=0.45')
